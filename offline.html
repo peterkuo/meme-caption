@@ -1,0 +1,4588 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#f4f2eb">
+  <meta name="description" content="Create movie subtitle stitch collages and classic top/bottom memes with crisp font and outline alignment. No watermark, no login, 100% offline.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Meme &amp; Subtitle">
+  <meta property="og:description" content="Movie subtitle stitcher and classic meme maker — one-click aligned fonts and outlines, zero watermark, no login.">
+  <title>Meme &amp; Subtitle</title>
+  <meta name="robots" content="noindex">
+  <style>
+:root {
+  --bg: #f4f2eb;
+  --surface: #fffef9;
+  --surface-alt: #ece9df;
+  --stage: #1f2421;
+  --ink: #222824;
+  --muted: #555e58;
+  --accent: #2d5443;
+  --accent-hover: #244436;
+  --accent-ink: #ffffff;
+  --danger: #993730;
+  --line: #d9d6ca;
+  --radius: 12px;
+  --radius-lg: 16px;
+  --tap-min: 44px;
+  --top-gap: 40px;
+  font: 100%/1.5 system-ui, -apple-system, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", "Segoe UI", sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+}
+
+@supports (height: 1svh) {
+  :root { --top-gap: clamp(16px, 3svh, 36px); }
+}
+@media (max-height: 500px) {
+  :root { --top-gap: 14px; }
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+body {
+  margin: 0;
+  padding:
+    calc(env(safe-area-inset-top, 0px) + var(--top-gap))
+    max(14px, env(safe-area-inset-right, 0px))
+    max(20px, env(safe-area-inset-bottom, 0px))
+    max(14px, env(safe-area-inset-left, 0px));
+  min-height: 100vh;
+  min-height: 100dvh;
+  background: var(--bg);
+  color: var(--ink);
+}
+
+.shell {
+  width: min(100%, 74rem);
+  margin-inline: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+/* Header */
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.brand-row {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  min-width: 0;
+}
+
+.brand-row strong {
+  font-size: clamp(1.08rem, 2.5vw, 1.32rem);
+  letter-spacing: -0.01em;
+  overflow-wrap: anywhere;
+}
+
+.meta-tag {
+  font-size: 0.82rem;
+  color: var(--muted);
+  white-space: nowrap;
+  user-select: text;
+}
+
+.author-by {
+  color: #667069;
+}
+
+.icon-btn {
+  width: var(--tap-min);
+  height: var(--tap-min);
+  min-width: var(--tap-min);
+  min-height: var(--tap-min);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  touch-action: manipulation;
+}
+
+.icon-btn:hover { background: var(--surface-alt); }
+
+/* Focus */
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Workspace layout */
+.workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+
+@media (min-width: 960px) {
+  .workspace {
+    grid-template-columns: minmax(0, 1.28fr) minmax(340px, 410px);
+    gap: 20px;
+  }
+  .stage-col {
+    position: sticky;
+    top: 16px;
+  }
+}
+
+/* Stage preview */
+.stage-col {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+.stage-frame {
+  position: relative;
+  width: 100%;
+  min-height: 220px;
+  max-height: 46dvh;
+  padding: 12px;
+  border-radius: var(--radius-lg);
+  background: var(--stage);
+  display: grid;
+  place-items: center;
+  overflow: auto;
+  border: 2px solid transparent;
+  transition: border-color 0.15s ease;
+}
+
+@media (min-width: 960px) {
+  .stage-frame {
+    min-height: 400px;
+    max-height: calc(100dvh - 210px);
+    padding: 18px;
+  }
+}
+
+.stage-frame.drag-over {
+  border-color: #f7d36a;
+}
+
+#previewCanvas {
+  display: block;
+  max-width: 100%;
+  max-height: 42dvh;
+  width: auto;
+  height: auto;
+  border-radius: 4px;
+  box-shadow: 0 10px 30px #00000059;
+  background: #141816;
+}
+
+@media (min-width: 960px) {
+  #previewCanvas {
+    max-height: calc(100dvh - 252px);
+  }
+}
+
+.drop-hint {
+  position: absolute;
+  inset: 10px;
+  border-radius: 12px;
+  border: 2px dashed #f7d36a;
+  background: #1f2421dc;
+  color: #f7d36a;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-weight: 600;
+  pointer-events: none;
+}
+
+.drop-hint svg {
+  width: 32px;
+  height: 32px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.stage-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  font-size: 0.84rem;
+  color: var(--muted);
+}
+
+.mono-meta {
+  font-variant-numeric: tabular-nums;
+  font-size: 0.84rem;
+  color: var(--muted);
+}
+
+.meta-badge, .source-badge {
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 500;
+  background: var(--surface-alt);
+  color: var(--ink);
+}
+
+.meta-badge {
+  background: #dfe9e3;
+  color: #1f4032;
+}
+
+/* Primary action bar */
+.action-bar {
+  display: grid;
+  grid-template-columns: 1.45fr 1fr 1fr;
+  gap: 8px;
+}
+
+.btn-primary, .btn-secondary, .btn-tool, .btn-ghost {
+  min-height: var(--tap-min);
+  border-radius: var(--radius);
+  font: inherit;
+  font-size: 0.94rem;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 12px;
+  border: 1px solid transparent;
+  touch-action: manipulation;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.btn-primary svg, .btn-secondary svg, .btn-tool svg {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.btn-primary {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+.btn-primary:hover { background: var(--accent-hover); }
+
+.btn-secondary, .btn-tool {
+  background: var(--surface);
+  color: var(--ink);
+  border-color: var(--line);
+}
+
+.btn-secondary:hover, .btn-tool:hover {
+  background: var(--surface-alt);
+}
+
+.btn-ghost {
+  background: transparent;
+  color: var(--muted);
+  border-color: var(--line);
+  font-weight: 500;
+}
+
+.btn-ghost:hover {
+  color: var(--danger);
+  border-color: #d6aaa6;
+  background: #fbf3f2;
+}
+
+button:active { filter: brightness(0.92); }
+button:disabled { opacity: 0.52; cursor: not-allowed; }
+
+.inline-note {
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: #f5ebd2;
+  color: #5c4314;
+  font-size: 0.84rem;
+}
+
+/* Right panel */
+.panel-col {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.mode-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  padding: 4px;
+  border-radius: var(--radius);
+  background: var(--surface-alt);
+  gap: 4px;
+}
+
+.tab-btn {
+  min-height: var(--tap-min);
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.94rem;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 8px 10px;
+  touch-action: manipulation;
+  overflow-wrap: anywhere;
+}
+
+.tab-btn.active {
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: 0 1px 4px #00000014;
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+.image-tools {
+  display: grid;
+  grid-template-columns: 1.3fr 1fr 1fr;
+  gap: 8px;
+  padding: 10px;
+}
+
+.btn-tool {
+  font-size: 0.88rem;
+  padding-inline: 8px;
+}
+
+.card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.card-head h2 {
+  margin: 0;
+  font-size: 0.98rem;
+  font-weight: 700;
+}
+
+.hint-text {
+  margin: 0;
+  font-size: 0.84rem;
+  color: var(--muted);
+  line-height: 1.45;
+}
+
+/* Frame list in Stitch mode */
+.frames-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.frame-item {
+  display: grid;
+  grid-template-columns: 58px minmax(0, 1fr);
+  gap: 10px;
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: #faf9f4;
+  align-items: start;
+}
+
+.frame-thumb-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.frame-thumb {
+  width: 58px;
+  height: 40px;
+  border-radius: 6px;
+  object-fit: cover;
+  background: var(--stage);
+  display: block;
+}
+
+.frame-tag {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.frame-body {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.frame-body input[type="text"] {
+  width: 100%;
+  min-height: 40px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  padding: 6px 8px;
+  font-size: 0.88rem;
+}
+
+.frame-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.frame-offset-wrap {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: 1 1 110px;
+  min-width: 0;
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
+.frame-offset-wrap input[type="range"] {
+  flex: 1;
+  min-width: 56px;
+}
+
+.frame-btns {
+  display: flex;
+  gap: 4px;
+  margin-inline-start: auto;
+}
+
+.mini-btn {
+  min-width: 36px;
+  min-height: 36px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.88rem;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  touch-action: manipulation;
+}
+
+@media (max-width: 600px) {
+  .mini-btn {
+    min-width: 40px;
+    min-height: 40px;
+  }
+}
+
+.mini-btn.del:hover {
+  color: var(--danger);
+  border-color: #d6aaa6;
+  background: #fbf3f2;
+}
+
+/* Inputs & controls */
+.stitch-sliders {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-top: 6px;
+  border-top: 1px solid var(--line);
+}
+
+.field-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.86rem;
+  color: var(--ink);
+}
+
+.field-label {
+  display: block;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--muted);
+  margin-bottom: -4px;
+}
+
+textarea {
+  width: 100%;
+  resize: vertical;
+  min-height: 62px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #faf9f4;
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.94rem;
+  padding: 8px 10px;
+}
+
+input[type="range"] {
+  width: 100%;
+  accent-color: var(--accent);
+  min-height: 28px;
+  cursor: pointer;
+}
+
+select {
+  width: 100%;
+  min-height: var(--tap-min);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #faf9f4;
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.92rem;
+  padding: 6px 8px;
+}
+
+.chip-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.chip {
+  min-height: 40px;
+  padding: 6px 11px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: #faf9f4;
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.86rem;
+  font-weight: 600;
+  cursor: pointer;
+  touch-action: manipulation;
+  white-space: nowrap;
+}
+
+@media (max-width: 600px) {
+  .chip { min-height: var(--tap-min); }
+}
+
+.chip.active {
+  background: var(--ink);
+  color: var(--surface);
+  border-color: var(--ink);
+}
+
+.grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  align-items: end;
+}
+
+.control {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 0.84rem;
+  min-width: 0;
+}
+
+.color-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding-top: 2px;
+}
+
+.swatch-control, .check-control {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: var(--tap-min);
+  font-size: 0.86rem;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.swatch-control input[type="color"] {
+  width: 36px;
+  height: 36px;
+  padding: 2px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  cursor: pointer;
+}
+
+.check-control input[type="checkbox"] {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+/* Dialog */
+dialog {
+  color: var(--ink);
+  width: min(92vw, 30rem);
+  max-height: 86dvh;
+  overflow: auto;
+  border: 0;
+  border-radius: 18px;
+  background: var(--surface);
+  padding: 20px;
+  box-shadow: 0 20px 60px #00000038;
+}
+
+dialog::backdrop { background: #1d232066; }
+
+.dialog-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+dialog h2 { margin: 0; font-size: 1.18rem; }
+dialog h3 { margin: 1rem 0 0.25rem; font-size: 0.98rem; }
+dialog p { margin: 0.45rem 0; font-size: 0.94rem; line-height: 1.55; }
+
+.lang-box {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: var(--radius);
+  background: var(--surface-alt);
+  margin-bottom: 12px;
+}
+
+.lang-box label {
+  font-weight: 600;
+  font-size: 0.92rem;
+}
+
+#language {
+  width: auto;
+  min-width: max(7.4rem, 112px);
+  max-width: 65%;
+  white-space: nowrap;
+  background: var(--surface);
+}
+
+.help-actions {
+  margin-block: 10px;
+}
+
+#update[hidden] { display: none; }
+#update {
+  width: 100%;
+  min-height: var(--tap-min);
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--surface-alt);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  margin-top: 8px;
+}
+#update:disabled { opacity: 0.6; }
+#updateStatus:not(:empty) { display: block; margin-block: 6px; font-size: 0.9rem; color: var(--muted); }
+
+#offline {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-height: var(--tap-min);
+  margin-top: 12px;
+  padding: 10px 12px;
+  border-radius: var(--radius);
+  background: var(--surface-alt);
+  color: var(--ink);
+  text-decoration: none;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+/* Version history */
+#versions { margin-block: 1rem; border-block: 1px solid var(--line); overflow-wrap: anywhere; }
+#versions summary { display: list-item; margin: 0; padding-block: 12px; min-height: 46px; font-weight: 600; cursor: pointer; }
+#versions[open] { padding-bottom: 10px; }
+#versions p { margin: 6px 0 12px; font-size: 0.9rem; line-height: 1.5; }
+.current-version { font-weight: 600; font-size: 0.92rem; }
+#pastVersions { list-style: none; padding: 0; margin: 0; }
+#pastVersions li { display: flex; align-items: center; gap: 6px; padding: 8px 0; border-top: 1px solid var(--line); flex-wrap: wrap; }
+#pastVersions div { flex: 1 0 6rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+#pastVersions time { display: block; font-weight: 400; font-size: 0.84rem; color: var(--muted); }
+#pastVersions a, #allVersions {
+  display: flex; align-items: center; justify-content: center; font: inherit; color: inherit;
+  background: var(--surface-alt); text-decoration: none; padding: 8px 12px; border: 0;
+  border-radius: 10px; min-width: 48px; min-height: 44px; text-align: center; touch-action: manipulation;
+}
+#pastVersions span { display: flex; flex-wrap: wrap; gap: 6px; flex: 2 0 max-content; max-width: 100%; }
+#pastVersions a { flex: 1 0 auto; min-width: 4rem; max-width: 100%; overflow-wrap: break-word; }
+#allVersions { width: 100%; margin-top: 4px; cursor: pointer; }
+#versions [hidden] { display: none; }
+
+footer {
+  border-top: 1px solid var(--line);
+  margin-top: 1.25rem;
+  padding-top: 0.9rem;
+  font-size: 0.9rem;
+}
+.footer-links {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+}
+.footer-links a {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  color: var(--accent);
+}
+footer summary { color: var(--accent); cursor: pointer; min-height: 44px; display: inline-flex; align-items: center; }
+pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 0.82rem; }
+
+/* Top-layer Toast (R098) */
+#toast {
+  position: fixed;
+  inset: auto auto calc(env(safe-area-inset-bottom, 0px) + 18px) 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 10px 14px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--surface);
+  font-size: 0.9rem;
+  max-width: min(92vw, 26rem);
+  box-shadow: 0 8px 24px #00000040;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.16s ease;
+}
+
+#toast:popover-open, #toast.show {
+  opacity: 1;
+}
+
+#toast:popover-open .toast-undo, #toast.show .toast-undo {
+  pointer-events: auto;
+}
+
+.toast-undo {
+  border: 1px solid #f7d36a;
+  background: transparent;
+  color: #f7d36a;
+  font: inherit;
+  font-size: 0.84rem;
+  font-weight: 700;
+  padding: 4px 10px;
+  min-height: 32px;
+  border-radius: 999px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+/* Mobile ergonomics (390x844) */
+@media (max-width: 600px) {
+  .action-bar {
+    grid-template-columns: 1.35fr 1fr 1fr;
+    gap: 6px;
+  }
+  .btn-primary, .btn-secondary {
+    font-size: 0.88rem;
+    padding-inline: 8px;
+  }
+  .image-tools {
+    grid-template-columns: 1.25fr 0.95fr 0.95fr;
+    gap: 6px;
+  }
+  .btn-tool {
+    font-size: 0.84rem;
+    padding-inline: 6px;
+  }
+}
+
+@media (max-width: 350px) {
+  .grid-2 { grid-template-columns: 1fr; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+</style>
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar">
+      <div class="brand-row">
+        <strong id="appTitle">Meme &amp; Subtitle</strong>
+        <span class="meta-tag" dir="ltr"><small id="version">v001 · Beta</small> <span class="author-by">by TaiOne</span></span>
+      </div>
+      <button id="help" type="button" class="icon-btn" aria-label="Help" aria-haspopup="dialog">?</button>
+    </header>
+
+    <div class="workspace">
+      <section class="stage-col" aria-label="Preview">
+        <div class="stage-frame" id="dropZone">
+          <canvas id="previewCanvas" width="1080" height="1040" aria-label="Live preview"></canvas>
+          <div class="drop-hint" id="dropHint" hidden>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m0 0-4 4m4-4 4 4M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+            <span data-text="dropHere">Drop images here</span>
+          </div>
+        </div>
+
+        <div class="stage-meta">
+          <span id="canvasMeta" class="mono-meta" dir="ltr">1080 × 1040 px</span>
+          <span class="meta-badge" data-text="noWatermark">No watermark</span>
+          <span id="sourceBadge" class="source-badge" data-text="sampleBadge">Sample</span>
+        </div>
+
+        <div class="action-bar">
+          <button id="exportBtn" type="button" class="btn-primary">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v12m0 0-4-4m4 4 4-4M4 19h16"/></svg>
+            <span data-text="exportPng">Export PNG</span>
+          </button>
+          <button id="copyBtn" type="button" class="btn-secondary">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg>
+            <span data-text="copyImage">Copy</span>
+          </button>
+          <button id="shareBtn" type="button" class="btn-secondary">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3m0 0-4 4m4-4 4 4M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>
+            <span data-text="shareBtn">Share</span>
+          </button>
+        </div>
+        <p id="memoryNote" class="inline-note" hidden></p>
+      </section>
+
+      <aside class="panel-col" aria-label="Editor">
+        <div class="mode-tabs" role="tablist">
+          <button id="modeStitch" type="button" role="tab" aria-selected="true" class="tab-btn active" data-text="modeStitch">Subtitle Stitch</button>
+          <button id="modeMeme" type="button" role="tab" aria-selected="false" class="tab-btn" data-text="modeMeme">Classic Meme</button>
+        </div>
+
+        <div class="card image-tools">
+          <input id="imageInput" type="file" accept="image/*" multiple hidden>
+          <button id="uploadBtn" type="button" class="btn-tool">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="m3 16 5-5 4 4 3-3 6 6"/><circle cx="8.5" cy="9" r="1.5"/></svg>
+            <span id="uploadLabel" data-text="addImages">Add images</span>
+          </button>
+          <button id="pasteBtn" type="button" class="btn-tool">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="3" width="8" height="4" rx="1"/><path d="M8 5H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/></svg>
+            <span data-text="pasteImage">Paste</span>
+          </button>
+          <button id="demoBtn" type="button" class="btn-tool">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.3-5.6L4 9"/><path d="M4 4v5h5"/></svg>
+            <span data-text="loadSample">Sample</span>
+          </button>
+        </div>
+
+        <section id="stitchPanel" class="card">
+          <div class="card-head">
+            <h2 data-text="framesHeading">Frames</h2>
+            <span id="frameCount" class="mono-meta" dir="ltr">3 / 12</span>
+          </div>
+          <p class="hint-text" data-text="stitchHint">Frame 1 stays full; later frames crop to the subtitle band. Leave text empty to keep original movie subtitles.</p>
+          <div id="framesList" class="frames-list"></div>
+          <div class="stitch-sliders">
+            <label class="field-row">
+              <span data-text="bandHeight">Subtitle band height</span>
+              <output id="bandHeightOut" class="mono-meta" dir="ltr">22%</output>
+            </label>
+            <input id="bandHeight" type="range" min="12" max="45" step="1" value="22">
+            <label class="field-row">
+              <span data-text="frameGap">Divider gap</span>
+              <output id="frameGapOut" class="mono-meta" dir="ltr">0 px</output>
+            </label>
+            <input id="frameGap" type="range" min="0" max="16" step="2" value="0">
+          </div>
+        </section>
+
+        <section id="memePanel" class="card" hidden>
+          <div class="card-head">
+            <h2 data-text="memeHeading">Captions</h2>
+          </div>
+          <label class="field-label" for="memeTop" data-text="topText">Top text</label>
+          <textarea id="memeTop" rows="2" placeholder="Top caption"></textarea>
+          <label class="field-label" for="memeBottom" data-text="bottomText">Bottom text</label>
+          <textarea id="memeBottom" rows="2" placeholder="Bottom caption"></textarea>
+
+          <div class="chip-group">
+            <span class="field-label" data-text="layoutLabel">Layout</span>
+            <div class="chips" id="layoutChips">
+              <button type="button" class="chip active" data-layout="overlay" data-text="layoutOverlay">Overlay</button>
+              <button type="button" class="chip" data-layout="white" data-text="layoutWhite">White bar</button>
+              <button type="button" class="chip" data-layout="black" data-text="layoutBlack">Black bar</button>
+            </div>
+          </div>
+
+          <div class="chip-group">
+            <span class="field-label" data-text="aspectLabel">Aspect</span>
+            <div class="chips" id="aspectChips">
+              <button type="button" class="chip active" data-aspect="original" data-text="aspectOriginal">Original</button>
+              <button type="button" class="chip" data-aspect="1:1">1:1</button>
+              <button type="button" class="chip" data-aspect="4:5">4:5</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="card style-card">
+          <div class="card-head">
+            <h2 data-text="styleHeading">Align font &amp; outline</h2>
+          </div>
+          <div class="chips presets" id="presetChips">
+            <button type="button" class="chip active" data-preset="cinema" data-text="presetCinema">Cinema</button>
+            <button type="button" class="chip" data-preset="impact" data-text="presetImpact">Impact</button>
+            <button type="button" class="chip" data-preset="clean" data-text="presetClean">Clean</button>
+            <button type="button" class="chip" data-preset="box" data-text="presetBox">Caption box</button>
+          </div>
+
+          <div class="grid-2">
+            <label class="control">
+              <span data-text="fontLabel">Font</span>
+              <select id="fontSelect">
+                <option value="sans" data-text="fontSans">Sans</option>
+                <option value="impact" data-text="fontImpact">Impact</option>
+                <option value="serif" data-text="fontSerif">Serif</option>
+                <option value="mono" data-text="fontMono">Mono</option>
+              </select>
+            </label>
+            <label class="control">
+              <span data-text="alignLabel">Align</span>
+              <select id="alignSelect">
+                <option value="center" data-text="alignCenter">Center</option>
+                <option value="left" data-text="alignLeft">Left</option>
+                <option value="right" data-text="alignRight">Right</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="grid-2">
+            <label class="control">
+              <span class="field-row"><span data-text="sizeLabel">Size</span><output id="fontSizeOut" class="mono-meta" dir="ltr">44 px</output></span>
+              <input id="fontSize" type="range" min="22" max="88" step="2" value="44">
+            </label>
+            <label class="control">
+              <span class="field-row"><span data-text="strokeLabel">Outline</span><output id="strokeWidthOut" class="mono-meta" dir="ltr">6 px</output></span>
+              <input id="strokeWidth" type="range" min="0" max="14" step="1" value="6">
+            </label>
+          </div>
+
+          <div class="grid-2">
+            <label class="control">
+              <span class="field-row"><span data-text="offsetLabel">Margin</span><output id="marginYOut" class="mono-meta" dir="ltr">7%</output></span>
+              <input id="marginY" type="range" min="2" max="20" step="1" value="7">
+            </label>
+            <label class="control">
+              <span data-text="widthLabel">Export width</span>
+              <select id="exportWidth">
+                <option value="720" dir="ltr">720 px</option>
+                <option value="1080" dir="ltr" selected>1080 px</option>
+                <option value="1440" dir="ltr">1440 px</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="color-row">
+            <label class="swatch-control">
+              <span data-text="textColor">Text</span>
+              <input id="textColor" type="color" value="#f7d36a">
+            </label>
+            <label class="swatch-control">
+              <span data-text="outlineColor">Outline</span>
+              <input id="strokeColor" type="color" value="#101211">
+            </label>
+            <label class="check-control">
+              <input id="uppercaseToggle" type="checkbox">
+              <span data-text="uppercaseLabel">CAPS</span>
+            </label>
+          </div>
+
+          <div class="grid-2">
+            <label class="control">
+              <span data-text="formatLabel">Format</span>
+              <select id="exportFormat">
+                <option value="png" dir="ltr">PNG</option>
+                <option value="jpeg" dir="ltr">JPG</option>
+              </select>
+            </label>
+            <button id="clearTextBtn" type="button" class="btn-ghost" data-text="clearText">Clear text</button>
+          </div>
+        </section>
+      </aside>
+    </div>
+  </main>
+
+  <dialog aria-labelledby="guide">
+    <form method="dialog" class="dialog-head">
+      <h2 id="guide" data-text="help">Help</h2>
+      <button id="close" class="icon-btn" aria-label="Close">×</button>
+    </form>
+
+    <div class="lang-box">
+      <label for="language" data-text="language">Language</label>
+      <select id="language" aria-label="Language"></select>
+    </div>
+
+    <p data-text="helpIntro"></p>
+    <p data-text="helpPrivacy"></p>
+    <p data-text="helpShortcuts"></p>
+
+    <div class="help-actions">
+      <button id="resetSettingsBtn" type="button" class="btn-secondary" data-text="resetSettings">Reset settings</button>
+    </div>
+
+    <p data-text="fixedVersion"></p>
+    <footer>
+      <p data-text="author"></p>
+      <div class="footer-links">
+        <a id="otherApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="otherApps">Explore more apps by TaiOne ↗</a>
+        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=meme-caption&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
+        <details dir="ltr" lang="en"><summary>© 2026 TaiOne · MIT License</summary><pre>MIT License
+
+Copyright (c) 2026 TaiOne
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.</pre></details>
+      </div>
+    </footer>
+  </dialog>
+
+  <div id="toast" popover="manual" role="status" aria-live="polite">
+    <span id="toastText"></span>
+    <button id="toastUndo" type="button" class="toast-undo" hidden data-text="undo">Undo</button>
+  </div>
+<script>
+const RELEASE = 'v001';
+</script>
+<script>
+'use strict';
+
+const messages = {
+  "en": {
+    "name": "English",
+    "pastTitle": "Version history",
+    "pastCurrent": "Current version",
+    "pastHint": "Open a fixed version in a new tab with separate settings, or download its HTML file. Your current app stays unchanged.",
+    "openPast": "Open",
+    "savePast": "Download",
+    "pastAll": "Show all versions",
+    "pastLoading": "Loading…",
+    "pastEmpty": "No earlier versions available.",
+    "pastUnavailable": "Connect to the internet and reopen version history to retry.",
+    "language": "Language",
+    "auto": "Automatic",
+    "help": "Help",
+    "close": "Close",
+    "installApple": "In Safari, tap Share → Add to Home Screen → Add.",
+    "installAndroid": "In Chrome, open the ⋮ menu and choose Install or Add to Home screen. Follow the prompts.",
+    "download": "Download offline HTML",
+    "browserUpdates": "Your browser checks for updates when you open this page.",
+    "updates": "To update this installed app, select “Check for updates and install”. The new version takes effect next time you open it.",
+    "downloadHelp": "Save the current version as an offline HTML file. This does not update the installed app. Download again for a newer version.",
+    "fixedVersion": "The HTML file never updates itself, even online. Download it again for a newer version.",
+    "author": "TaiOne sounds like Taiwan. If these little tools make your day a bit easier, I hope they’ll bring Taiwan a little closer to your heart.",
+    "feedback": "Report issue / suggestion / wish",
+    "clear": "Clear",
+    "checkUpdate": "Check for updates and install",
+    "checking": "Checking…",
+    "latest": "Already up to date.",
+    "updated": "Update saved. It will apply next time you open the app.",
+    "updateFailed": "Update failed. Try again when online.",
+    "appName": "Meme & Subtitle",
+    "otherApps": "Explore more apps by TaiOne ↗",
+    "dropHere": "Drop images here",
+    "noWatermark": "No watermark",
+    "sampleBadge": "Sample",
+    "customBadge": "Your photos",
+    "exportPng": "Export PNG",
+    "exportJpg": "Export JPG",
+    "copyImage": "Copy",
+    "shareBtn": "Share",
+    "modeStitch": "Subtitle Stitch",
+    "modeMeme": "Classic Meme",
+    "addImages": "Add images",
+    "replacePhoto": "Replace photo",
+    "pasteImage": "Paste",
+    "loadSample": "Sample",
+    "framesHeading": "Frames",
+    "stitchHint": "Frame 1 stays full; later frames crop to the subtitle band. Leave text empty to keep original movie subtitles.",
+    "bandHeight": "Subtitle band height",
+    "frameGap": "Divider gap",
+    "memeHeading": "Captions",
+    "topText": "Top text",
+    "bottomText": "Bottom text",
+    "topPlaceholder": "Top caption",
+    "bottomPlaceholder": "Bottom caption",
+    "layoutLabel": "Layout",
+    "layoutOverlay": "Overlay",
+    "layoutWhite": "White bar",
+    "layoutBlack": "Black bar",
+    "aspectLabel": "Aspect",
+    "aspectOriginal": "Original",
+    "styleHeading": "Align font & outline",
+    "presetCinema": "Cinema",
+    "presetImpact": "Impact",
+    "presetClean": "Clean",
+    "presetBox": "Caption box",
+    "fontLabel": "Font",
+    "fontSans": "Sans",
+    "fontImpact": "Impact",
+    "fontSerif": "Serif",
+    "fontMono": "Mono",
+    "alignLabel": "Align",
+    "alignCenter": "Center",
+    "alignLeft": "Left",
+    "alignRight": "Right",
+    "sizeLabel": "Size",
+    "strokeLabel": "Outline",
+    "offsetLabel": "Margin",
+    "widthLabel": "Export width",
+    "textColor": "Text",
+    "outlineColor": "Outline",
+    "uppercaseLabel": "CAPS",
+    "formatLabel": "Format",
+    "clearText": "Clear text",
+    "resetSettings": "Reset settings",
+    "undo": "Undo",
+    "fullLabel": "Full",
+    "cropLabel": "Crop",
+    "cropOffsetLabel": "Band Y",
+    "subtitlePlaceholder": "Subtitle text (optional)",
+    "moveUp": "Move frame up",
+    "moveDown": "Move frame down",
+    "removeFrame": "Remove frame",
+    "exportedOk": "Exported without watermark",
+    "copiedOk": "Image copied to clipboard",
+    "copiedLinkOk": "Caption and link copied",
+    "copyUnsupported": "Image copy is unavailable here. Use Export instead.",
+    "shareUnsupported": "Sharing is unavailable here. Image exported or link copied.",
+    "pasteHint": "Press Ctrl+V (⌘V) to paste an image.",
+    "pasteEmpty": "No image found in clipboard.",
+    "maxFramesReached": "Up to 12 frames are supported to keep mobile browsers stable.",
+    "invalidImage": "Could not read that image file.",
+    "addedImages": "Added {n} image(s)",
+    "replacedImage": "Photo updated",
+    "frameRemoved": "Frame removed",
+    "sampleLoaded": "Sample scenes restored",
+    "textCleared": "Text cleared",
+    "settingsReset": "Settings reset to defaults",
+    "memoryScaled": "Output scaled to {w} × {h} px to stay within mobile browser memory limits.",
+    "loadError": "Something went wrong. Tap Reset settings in Help if needed.",
+    "helpIntro": "Stitch movie screenshots with stacked subtitle bands, or make classic top/bottom memes. One click aligns font, size, color and outline across every line.",
+    "helpPrivacy": "Everything renders locally in your browser with zero watermarks and zero uploads. Text and style preferences are saved locally; uploaded photos stay in device memory only.",
+    "helpShortcuts": "Drop images onto the preview, paste with Ctrl+V / ⌘V, press ? for Help, Esc to close dialogs, and Ctrl+S / ⌘S to save the standalone offline HTML."
+  },
+  "zh-TW": {
+    "name": "繁體中文",
+    "pastTitle": "歷史版本",
+    "pastCurrent": "目前版本",
+    "pastHint": "開啟舊版會另開分頁，版本固定、設定分開保存，不影響目前版本。也可下載單檔 HTML。",
+    "openPast": "開啟",
+    "savePast": "下載",
+    "pastAll": "顯示全部版本",
+    "pastLoading": "載入中…",
+    "pastEmpty": "目前沒有可用的舊版。",
+    "pastUnavailable": "無法載入。請確認網路連線後重新展開歷史版本。",
+    "language": "語言",
+    "auto": "自動偵測",
+    "help": "使用說明",
+    "close": "關閉",
+    "installApple": "在 Safari 點「分享」→「加入主畫面」→「加入」。",
+    "installAndroid": "在 Chrome 點「⋮」，選擇「安裝」或「加到主畫面」，再依畫面提示操作。",
+    "download": "下載離線版 HTML",
+    "browserUpdates": "連網開啟或重新載入時，瀏覽器會自動檢查並套用新版。",
+    "updates": "主畫面版只在你按「檢查更新並安裝」時更新，下次開啟時生效。",
+    "downloadHelp": "另存目前版本為離線 HTML。下載不會更新主畫面版。要用新版，請更新後再下載。",
+    "fixedVersion": "離線 HTML 即使連網也不會自動更新。想用新版時，請重新下載。",
+    "author": "TaiOne，諧音「臺灣」。希望你喜歡這些小工具，也因此多喜歡臺灣一點。",
+    "feedback": "回報問題／建議／敲碗",
+    "clear": "清除",
+    "checkUpdate": "檢查更新並安裝",
+    "checking": "檢查中…",
+    "latest": "已是最新版。",
+    "updated": "新版已下載，下次開啟時生效。",
+    "updateFailed": "更新失敗，請確認連線後再試。",
+    "appName": "迷因台詞拼圖",
+    "otherApps": "查看 TaiOne 的其他應用程式 ↗",
+    "dropHere": "拖曳圖片到此處",
+    "noWatermark": "無水印",
+    "sampleBadge": "內建範例",
+    "customBadge": "你的圖片",
+    "exportPng": "匯出 PNG",
+    "exportJpg": "匯出 JPG",
+    "copyImage": "複製圖片",
+    "shareBtn": "分享",
+    "modeStitch": "電影台詞拼圖",
+    "modeMeme": "經典上下字迷因",
+    "addImages": "加入圖片",
+    "replacePhoto": "更換圖片",
+    "pasteImage": "貼上",
+    "loadSample": "範例",
+    "framesHeading": "畫面列表",
+    "stitchHint": "第 1 張保留完整畫面，後續自動裁切底部字幕條；字幕欄留空即可保留電影截圖原有字幕。",
+    "bandHeight": "字幕裁切高度",
+    "frameGap": "畫面間距",
+    "memeHeading": "上下文字",
+    "topText": "上方文字",
+    "bottomText": "下方文字",
+    "topPlaceholder": "輸入上方台詞",
+    "bottomPlaceholder": "輸入下方台詞",
+    "layoutLabel": "版面配置",
+    "layoutOverlay": "壓圖字",
+    "layoutWhite": "白底標頭",
+    "layoutBlack": "黑邊框",
+    "aspectLabel": "比例",
+    "aspectOriginal": "原始比例",
+    "styleHeading": "一鍵對齊字體與黑邊",
+    "presetCinema": "電影黃字",
+    "presetImpact": "經典粗黑邊",
+    "presetClean": "極簡白字",
+    "presetBox": "字幕底框",
+    "fontLabel": "字體",
+    "fontSans": "黑體",
+    "fontImpact": "粗體看板",
+    "fontSerif": "明體／襯線",
+    "fontMono": "等寬",
+    "alignLabel": "對齊",
+    "alignCenter": "置中",
+    "alignLeft": "靠左",
+    "alignRight": "靠右",
+    "sizeLabel": "字級",
+    "strokeLabel": "黑邊粗細",
+    "offsetLabel": "邊距",
+    "widthLabel": "匯出寬度",
+    "textColor": "字色",
+    "outlineColor": "描邊",
+    "uppercaseLabel": "英文大寫",
+    "formatLabel": "格式",
+    "clearText": "清空文字",
+    "resetSettings": "重設設定",
+    "undo": "復原",
+    "fullLabel": "全圖",
+    "cropLabel": "裁切",
+    "cropOffsetLabel": "裁切位置",
+    "subtitlePlaceholder": "輸入台詞（留空保留原字幕）",
+    "moveUp": "上移畫面",
+    "moveDown": "下移畫面",
+    "removeFrame": "移除畫面",
+    "exportedOk": "已匯出無水印圖片",
+    "copiedOk": "圖片已複製到剪貼簿",
+    "copiedLinkOk": "已複製文字與連結",
+    "copyUnsupported": "此瀏覽器不支援直接複製圖片，請改按匯出。",
+    "shareUnsupported": "無法開啟系統分享，已為你改用複製／匯出。",
+    "pasteHint": "請按 Ctrl+V（⌘V）貼上剪貼簿圖片。",
+    "pasteEmpty": "剪貼簿內沒有圖片。",
+    "maxFramesReached": "為避免手機瀏覽器記憶體不足，最多支援 12 張畫面。",
+    "invalidImage": "無法讀取這張圖片檔案。",
+    "addedImages": "已加入 {n} 張圖片",
+    "replacedImage": "已更換圖片",
+    "frameRemoved": "已移除畫面",
+    "sampleLoaded": "已載入範例畫面",
+    "textCleared": "已清空文字",
+    "settingsReset": "已重設為預設值",
+    "memoryScaled": "為確保手機瀏覽器穩定，輸出已等比例調整為 {w} × {h} px。",
+    "loadError": "發生未預期錯誤，可開啟「？」重設設定後重試。",
+    "helpIntro": "專為電影台詞多圖疊加與經典上下字迷因設計。可一鍵對齊字體、字級、字色與黑邊，匯出零水印。",
+    "helpPrivacy": "所有合成皆在你的裝置離線完成，零上傳、免登入。文字與樣式會保存在本機；上傳的圖片只留在記憶體中。",
+    "helpShortcuts": "支援拖曳圖片到預覽區、Ctrl+V／⌘V 貼上、按 ? 開啟說明、Esc 關閉視窗，以及 Ctrl+S／⌘S 下載離線單檔。"
+  },
+  "zh-CN": {
+    "name": "简体中文",
+    "pastTitle": "历史版本",
+    "pastCurrent": "当前版本",
+    "pastHint": "旧版会在新标签页中打开，版本固定，设置单独保存，不影响当前版本。也可下载单个 HTML 文件。",
+    "openPast": "打开",
+    "savePast": "下载",
+    "pastAll": "显示全部版本",
+    "pastLoading": "正在加载…",
+    "pastEmpty": "暂无可用的旧版。",
+    "pastUnavailable": "加载失败。请联网后重新展开历史版本。",
+    "language": "语言",
+    "auto": "自动检测",
+    "help": "使用说明",
+    "close": "关闭",
+    "installApple": "在 Safari 中点“分享”→“添加到主屏幕”→“添加”。",
+    "installAndroid": "在 Chrome 中点按“⋮”，选择“安装”或“添加到主屏幕”，再按提示操作。",
+    "download": "下载离线版 HTML",
+    "browserUpdates": "浏览器每次打开时自动检查并更新。",
+    "updates": "主屏幕版仅在你点击“检查更新并安装”时更新，下次打开时生效。",
+    "downloadHelp": "将当前版本另存为离线 HTML。下载不会更新已安装的应用。更新后请重新下载。",
+    "fixedVersion": "离线 HTML 即使联网也不会自动更新。想用新版时，请重新下载。",
+    "author": "TaiOne，谐音“台湾”。希望你喜欢这些小工具，也因此多喜欢台湾一点。",
+    "feedback": "反馈问题／建议／许愿",
+    "clear": "清除",
+    "checkUpdate": "检查更新并安装",
+    "checking": "检查中…",
+    "latest": "已是最新版。",
+    "updated": "新版已下载，下次打开时生效。",
+    "updateFailed": "更新失败，请检查网络后重试。",
+    "appName": "Meme & Subtitle",
+    "otherApps": "Explore more apps by TaiOne ↗",
+    "dropHere": "Drop images here",
+    "noWatermark": "No watermark",
+    "sampleBadge": "Sample",
+    "customBadge": "Your photos",
+    "exportPng": "Export PNG",
+    "exportJpg": "Export JPG",
+    "copyImage": "Copy",
+    "shareBtn": "Share",
+    "modeStitch": "Subtitle Stitch",
+    "modeMeme": "Classic Meme",
+    "addImages": "Add images",
+    "replacePhoto": "Replace photo",
+    "pasteImage": "Paste",
+    "loadSample": "Sample",
+    "framesHeading": "Frames",
+    "stitchHint": "Frame 1 stays full; later frames crop to the subtitle band. Leave text empty to keep original movie subtitles.",
+    "bandHeight": "Subtitle band height",
+    "frameGap": "Divider gap",
+    "memeHeading": "Captions",
+    "topText": "Top text",
+    "bottomText": "Bottom text",
+    "topPlaceholder": "Top caption",
+    "bottomPlaceholder": "Bottom caption",
+    "layoutLabel": "Layout",
+    "layoutOverlay": "Overlay",
+    "layoutWhite": "White bar",
+    "layoutBlack": "Black bar",
+    "aspectLabel": "Aspect",
+    "aspectOriginal": "Original",
+    "styleHeading": "Align font & outline",
+    "presetCinema": "Cinema",
+    "presetImpact": "Impact",
+    "presetClean": "Clean",
+    "presetBox": "Caption box",
+    "fontLabel": "Font",
+    "fontSans": "Sans",
+    "fontImpact": "Impact",
+    "fontSerif": "Serif",
+    "fontMono": "Mono",
+    "alignLabel": "Align",
+    "alignCenter": "Center",
+    "alignLeft": "Left",
+    "alignRight": "Right",
+    "sizeLabel": "Size",
+    "strokeLabel": "Outline",
+    "offsetLabel": "Margin",
+    "widthLabel": "Export width",
+    "textColor": "Text",
+    "outlineColor": "Outline",
+    "uppercaseLabel": "CAPS",
+    "formatLabel": "Format",
+    "clearText": "Clear text",
+    "resetSettings": "Reset settings",
+    "undo": "Undo",
+    "fullLabel": "Full",
+    "cropLabel": "Crop",
+    "cropOffsetLabel": "Band Y",
+    "subtitlePlaceholder": "Subtitle text (optional)",
+    "moveUp": "Move frame up",
+    "moveDown": "Move frame down",
+    "removeFrame": "Remove frame",
+    "exportedOk": "Exported without watermark",
+    "copiedOk": "Image copied to clipboard",
+    "copiedLinkOk": "Caption and link copied",
+    "copyUnsupported": "Image copy is unavailable here. Use Export instead.",
+    "shareUnsupported": "Sharing is unavailable here. Image exported or link copied.",
+    "pasteHint": "Press Ctrl+V (⌘V) to paste an image.",
+    "pasteEmpty": "No image found in clipboard.",
+    "maxFramesReached": "Up to 12 frames are supported to keep mobile browsers stable.",
+    "invalidImage": "Could not read that image file.",
+    "addedImages": "Added {n} image(s)",
+    "replacedImage": "Photo updated",
+    "frameRemoved": "Frame removed",
+    "sampleLoaded": "Sample scenes restored",
+    "textCleared": "Text cleared",
+    "settingsReset": "Settings reset to defaults",
+    "memoryScaled": "Output scaled to {w} × {h} px to stay within mobile browser memory limits.",
+    "loadError": "Something went wrong. Tap Reset settings in Help if needed.",
+    "helpIntro": "Stitch movie screenshots with stacked subtitle bands, or make classic top/bottom memes. One click aligns font, size, color and outline across every line.",
+    "helpPrivacy": "Everything renders locally in your browser with zero watermarks and zero uploads. Text and style preferences are saved locally; uploaded photos stay in device memory only.",
+    "helpShortcuts": "Drop images onto the preview, paste with Ctrl+V / ⌘V, press ? for Help, Esc to close dialogs, and Ctrl+S / ⌘S to save the standalone offline HTML."
+  },
+  "ja": {
+    "name": "日本語",
+    "pastTitle": "バージョン履歴",
+    "pastCurrent": "現在のバージョン",
+    "pastHint": "旧版は別のタブで開きます。自動更新はなく、設定は別に保存されます。現在の版には影響しません。HTML ファイルもダウンロードできます。",
+    "openPast": "開く",
+    "savePast": "ダウンロード",
+    "pastAll": "すべてのバージョンを表示",
+    "pastLoading": "読み込み中…",
+    "pastEmpty": "利用できる旧版はありません。",
+    "pastUnavailable": "接続を確認して履歴を開き直してください。",
+    "language": "言語",
+    "auto": "自動",
+    "help": "使い方",
+    "close": "閉じる",
+    "installApple": "Safari で「共有」→「ホーム画面に追加」→「追加」。",
+    "installAndroid": "Chrome で「⋮」をタップし、「インストール」または「ホーム画面に追加」を選んで画面の指示に従います。",
+    "download": "オフライン版 HTML を保存",
+    "browserUpdates": "ブラウザでは開くたびに更新を確認します。",
+    "updates": "インストール版は「更新を確認してインストール」を押したときだけ更新され、次回起動時に反映されます。",
+    "downloadHelp": "現在の版をオフライン用 HTML として保存します。インストール版は更新されません。更新後に再度ダウンロードしてください。",
+    "fixedVersion": "HTML ファイルはオンラインでも自動更新されません。新版を使うには再度ダウンロードしてください。",
+    "author": "TaiOne は「台湾」と響きが似ています。この小さなツールを気に入って、台湾のことも少し好きになってくれたらうれしいです。",
+    "feedback": "不具合報告・ご提案・リクエスト",
+    "clear": "クリア",
+    "checkUpdate": "更新を確認してインストール",
+    "checking": "確認中…",
+    "latest": "最新のバージョンです。",
+    "updated": "次回起動時に新しいバージョンが適用されます。",
+    "updateFailed": "更新できませんでした。接続を確認して再試行してください。",
+    "appName": "Meme & Subtitle",
+    "otherApps": "Explore more apps by TaiOne ↗",
+    "dropHere": "Drop images here",
+    "noWatermark": "No watermark",
+    "sampleBadge": "Sample",
+    "customBadge": "Your photos",
+    "exportPng": "Export PNG",
+    "exportJpg": "Export JPG",
+    "copyImage": "Copy",
+    "shareBtn": "Share",
+    "modeStitch": "Subtitle Stitch",
+    "modeMeme": "Classic Meme",
+    "addImages": "Add images",
+    "replacePhoto": "Replace photo",
+    "pasteImage": "Paste",
+    "loadSample": "Sample",
+    "framesHeading": "Frames",
+    "stitchHint": "Frame 1 stays full; later frames crop to the subtitle band. Leave text empty to keep original movie subtitles.",
+    "bandHeight": "Subtitle band height",
+    "frameGap": "Divider gap",
+    "memeHeading": "Captions",
+    "topText": "Top text",
+    "bottomText": "Bottom text",
+    "topPlaceholder": "Top caption",
+    "bottomPlaceholder": "Bottom caption",
+    "layoutLabel": "Layout",
+    "layoutOverlay": "Overlay",
+    "layoutWhite": "White bar",
+    "layoutBlack": "Black bar",
+    "aspectLabel": "Aspect",
+    "aspectOriginal": "Original",
+    "styleHeading": "Align font & outline",
+    "presetCinema": "Cinema",
+    "presetImpact": "Impact",
+    "presetClean": "Clean",
+    "presetBox": "Caption box",
+    "fontLabel": "Font",
+    "fontSans": "Sans",
+    "fontImpact": "Impact",
+    "fontSerif": "Serif",
+    "fontMono": "Mono",
+    "alignLabel": "Align",
+    "alignCenter": "Center",
+    "alignLeft": "Left",
+    "alignRight": "Right",
+    "sizeLabel": "Size",
+    "strokeLabel": "Outline",
+    "offsetLabel": "Margin",
+    "widthLabel": "Export width",
+    "textColor": "Text",
+    "outlineColor": "Outline",
+    "uppercaseLabel": "CAPS",
+    "formatLabel": "Format",
+    "clearText": "Clear text",
+    "resetSettings": "Reset settings",
+    "undo": "Undo",
+    "fullLabel": "Full",
+    "cropLabel": "Crop",
+    "cropOffsetLabel": "Band Y",
+    "subtitlePlaceholder": "Subtitle text (optional)",
+    "moveUp": "Move frame up",
+    "moveDown": "Move frame down",
+    "removeFrame": "Remove frame",
+    "exportedOk": "Exported without watermark",
+    "copiedOk": "Image copied to clipboard",
+    "copiedLinkOk": "Caption and link copied",
+    "copyUnsupported": "Image copy is unavailable here. Use Export instead.",
+    "shareUnsupported": "Sharing is unavailable here. Image exported or link copied.",
+    "pasteHint": "Press Ctrl+V (⌘V) to paste an image.",
+    "pasteEmpty": "No image found in clipboard.",
+    "maxFramesReached": "Up to 12 frames are supported to keep mobile browsers stable.",
+    "invalidImage": "Could not read that image file.",
+    "addedImages": "Added {n} image(s)",
+    "replacedImage": "Photo updated",
+    "frameRemoved": "Frame removed",
+    "sampleLoaded": "Sample scenes restored",
+    "textCleared": "Text cleared",
+    "settingsReset": "Settings reset to defaults",
+    "memoryScaled": "Output scaled to {w} × {h} px to stay within mobile browser memory limits.",
+    "loadError": "Something went wrong. Tap Reset settings in Help if needed.",
+    "helpIntro": "Stitch movie screenshots with stacked subtitle bands, or make classic top/bottom memes. One click aligns font, size, color and outline across every line.",
+    "helpPrivacy": "Everything renders locally in your browser with zero watermarks and zero uploads. Text and style preferences are saved locally; uploaded photos stay in device memory only.",
+    "helpShortcuts": "Drop images onto the preview, paste with Ctrl+V / ⌘V, press ? for Help, Esc to close dialogs, and Ctrl+S / ⌘S to save the standalone offline HTML."
+  },
+  "ko": {
+    "name": "한국어",
+    "pastTitle": "버전 기록",
+    "pastCurrent": "현재 버전",
+    "pastHint": "이전 버전은 새 탭에서 열리며 자동으로 업데이트되지 않습니다. 설정은 별도로 저장되며 현재 버전에는 영향을 주지 않습니다. HTML 파일도 받을 수 있습니다.",
+    "openPast": "열기",
+    "savePast": "다운로드",
+    "pastAll": "모든 버전 표시",
+    "pastLoading": "불러오는 중…",
+    "pastEmpty": "사용 가능한 이전 버전이 없습니다.",
+    "pastUnavailable": "인터넷 연결을 확인하고 버전 기록을 다시 여세요.",
+    "language": "언어",
+    "auto": "자동",
+    "help": "도움말",
+    "close": "닫기",
+    "installApple": "Safari에서 공유 → 홈 화면에 추가 → 추가를 탭하세요.",
+    "installAndroid": "Chrome에서 ⋮ 메뉴를 열고 설치 또는 홈 화면에 추가를 선택한 다음 화면 안내를 따르세요.",
+    "download": "오프라인 HTML 다운로드",
+    "browserUpdates": "브라우저에서는 열 때마다 업데이트를 확인합니다.",
+    "updates": "설치된 앱은 ‘업데이트 확인 및 설치’를 누를 때만 업데이트됩니다. 다음 실행부터 적용됩니다.",
+    "downloadHelp": "현재 버전을 오프라인 HTML로 저장합니다. 설치된 앱은 업데이트되지 않습니다. 업데이트 후 다시 다운로드하세요.",
+    "fixedVersion": "HTML 파일은 인터넷에 연결해도 자동으로 업데이트되지 않습니다. 새 버전은 다시 다운로드하세요.",
+    "author": "TaiOne은 대만의 영어 이름인 Taiwan과 발음이 비슷해요. 이 작은 도구들이 마음에 드셨다면 대만도 조금 더 좋아해 주시면 좋겠어요.",
+    "feedback": "문제 신고 / 제안 / 새 앱 요청",
+    "clear": "초기화",
+    "checkUpdate": "업데이트 확인 및 설치",
+    "checking": "확인 중…",
+    "latest": "최신 버전입니다.",
+    "updated": "새 버전은 다음에 열 때 적용됩니다.",
+    "updateFailed": "업데이트에 실패했습니다. 연결을 확인하고 다시 시도하세요.",
+    "appName": "Meme & Subtitle",
+    "otherApps": "Explore more apps by TaiOne ↗",
+    "dropHere": "Drop images here",
+    "noWatermark": "No watermark",
+    "sampleBadge": "Sample",
+    "customBadge": "Your photos",
+    "exportPng": "Export PNG",
+    "exportJpg": "Export JPG",
+    "copyImage": "Copy",
+    "shareBtn": "Share",
+    "modeStitch": "Subtitle Stitch",
+    "modeMeme": "Classic Meme",
+    "addImages": "Add images",
+    "replacePhoto": "Replace photo",
+    "pasteImage": "Paste",
+    "loadSample": "Sample",
+    "framesHeading": "Frames",
+    "stitchHint": "Frame 1 stays full; later frames crop to the subtitle band. Leave text empty to keep original movie subtitles.",
+    "bandHeight": "Subtitle band height",
+    "frameGap": "Divider gap",
+    "memeHeading": "Captions",
+    "topText": "Top text",
+    "bottomText": "Bottom text",
+    "topPlaceholder": "Top caption",
+    "bottomPlaceholder": "Bottom caption",
+    "layoutLabel": "Layout",
+    "layoutOverlay": "Overlay",
+    "layoutWhite": "White bar",
+    "layoutBlack": "Black bar",
+    "aspectLabel": "Aspect",
+    "aspectOriginal": "Original",
+    "styleHeading": "Align font & outline",
+    "presetCinema": "Cinema",
+    "presetImpact": "Impact",
+    "presetClean": "Clean",
+    "presetBox": "Caption box",
+    "fontLabel": "Font",
+    "fontSans": "Sans",
+    "fontImpact": "Impact",
+    "fontSerif": "Serif",
+    "fontMono": "Mono",
+    "alignLabel": "Align",
+    "alignCenter": "Center",
+    "alignLeft": "Left",
+    "alignRight": "Right",
+    "sizeLabel": "Size",
+    "strokeLabel": "Outline",
+    "offsetLabel": "Margin",
+    "widthLabel": "Export width",
+    "textColor": "Text",
+    "outlineColor": "Outline",
+    "uppercaseLabel": "CAPS",
+    "formatLabel": "Format",
+    "clearText": "Clear text",
+    "resetSettings": "Reset settings",
+    "undo": "Undo",
+    "fullLabel": "Full",
+    "cropLabel": "Crop",
+    "cropOffsetLabel": "Band Y",
+    "subtitlePlaceholder": "Subtitle text (optional)",
+    "moveUp": "Move frame up",
+    "moveDown": "Move frame down",
+    "removeFrame": "Remove frame",
+    "exportedOk": "Exported without watermark",
+    "copiedOk": "Image copied to clipboard",
+    "copiedLinkOk": "Caption and link copied",
+    "copyUnsupported": "Image copy is unavailable here. Use Export instead.",
+    "shareUnsupported": "Sharing is unavailable here. Image exported or link copied.",
+    "pasteHint": "Press Ctrl+V (⌘V) to paste an image.",
+    "pasteEmpty": "No image found in clipboard.",
+    "maxFramesReached": "Up to 12 frames are supported to keep mobile browsers stable.",
+    "invalidImage": "Could not read that image file.",
+    "addedImages": "Added {n} image(s)",
+    "replacedImage": "Photo updated",
+    "frameRemoved": "Frame removed",
+    "sampleLoaded": "Sample scenes restored",
+    "textCleared": "Text cleared",
+    "settingsReset": "Settings reset to defaults",
+    "memoryScaled": "Output scaled to {w} × {h} px to stay within mobile browser memory limits.",
+    "loadError": "Something went wrong. Tap Reset settings in Help if needed.",
+    "helpIntro": "Stitch movie screenshots with stacked subtitle bands, or make classic top/bottom memes. One click aligns font, size, color and outline across every line.",
+    "helpPrivacy": "Everything renders locally in your browser with zero watermarks and zero uploads. Text and style preferences are saved locally; uploaded photos stay in device memory only.",
+    "helpShortcuts": "Drop images onto the preview, paste with Ctrl+V / ⌘V, press ? for Help, Esc to close dialogs, and Ctrl+S / ⌘S to save the standalone offline HTML."
+  },
+  "es": {
+    "name": "Español",
+    "pastTitle": "Historial de versiones",
+    "pastCurrent": "Versión actual",
+    "pastHint": "Abre una versión fija en otra pestaña con ajustes independientes o descarga el archivo HTML. La versión actual no cambia.",
+    "openPast": "Abrir",
+    "savePast": "Descargar",
+    "pastAll": "Ver todas las versiones",
+    "pastLoading": "Cargando…",
+    "pastEmpty": "No hay versiones anteriores disponibles.",
+    "pastUnavailable": "Comprueba la conexión y vuelve a abrir el historial.",
+    "language": "Idioma",
+    "auto": "Automático",
+    "help": "Ayuda",
+    "close": "Cerrar",
+    "installApple": "En Safari, toca Compartir → Añadir a pantalla de inicio → Añadir.",
+    "installAndroid": "En Chrome, abre el menú ⋮, elige Instalar o Añadir a la pantalla de inicio y sigue las instrucciones.",
+    "download": "Descargar HTML sin conexión",
+    "browserUpdates": "El navegador busca actualizaciones al abrir la página.",
+    "updates": "Para actualizar la aplicación instalada, pulsa «Buscar e instalar actualizaciones». El cambio se aplicará al volver a abrirla.",
+    "downloadHelp": "Guarda la versión actual como HTML sin conexión. La descarga no actualiza la aplicación instalada. Vuelve a descargar el archivo tras actualizar.",
+    "fixedVersion": "El archivo HTML no se actualiza automáticamente, ni siquiera con conexión. Vuelve a descargarlo para obtener una versión nueva.",
+    "author": "TaiOne suena a Taiwán. Si te gustan estas pequeñas herramientas, espero que también le tomes un poco más de cariño a Taiwán.",
+    "feedback": "Reportar problema / sugerencia / idea",
+    "clear": "Borrar",
+    "checkUpdate": "Buscar e instalar actualizaciones",
+    "checking": "Buscando…",
+    "latest": "Ya tienes la última versión.",
+    "updated": "La actualización se aplicará la próxima vez que abras la aplicación.",
+    "updateFailed": "No se pudo actualizar. Comprueba la conexión y vuelve a intentarlo.",
+    "appName": "Meme & Subtitle",
+    "otherApps": "Explore more apps by TaiOne ↗",
+    "dropHere": "Drop images here",
+    "noWatermark": "No watermark",
+    "sampleBadge": "Sample",
+    "customBadge": "Your photos",
+    "exportPng": "Export PNG",
+    "exportJpg": "Export JPG",
+    "copyImage": "Copy",
+    "shareBtn": "Share",
+    "modeStitch": "Subtitle Stitch",
+    "modeMeme": "Classic Meme",
+    "addImages": "Add images",
+    "replacePhoto": "Replace photo",
+    "pasteImage": "Paste",
+    "loadSample": "Sample",
+    "framesHeading": "Frames",
+    "stitchHint": "Frame 1 stays full; later frames crop to the subtitle band. Leave text empty to keep original movie subtitles.",
+    "bandHeight": "Subtitle band height",
+    "frameGap": "Divider gap",
+    "memeHeading": "Captions",
+    "topText": "Top text",
+    "bottomText": "Bottom text",
+    "topPlaceholder": "Top caption",
+    "bottomPlaceholder": "Bottom caption",
+    "layoutLabel": "Layout",
+    "layoutOverlay": "Overlay",
+    "layoutWhite": "White bar",
+    "layoutBlack": "Black bar",
+    "aspectLabel": "Aspect",
+    "aspectOriginal": "Original",
+    "styleHeading": "Align font & outline",
+    "presetCinema": "Cinema",
+    "presetImpact": "Impact",
+    "presetClean": "Clean",
+    "presetBox": "Caption box",
+    "fontLabel": "Font",
+    "fontSans": "Sans",
+    "fontImpact": "Impact",
+    "fontSerif": "Serif",
+    "fontMono": "Mono",
+    "alignLabel": "Align",
+    "alignCenter": "Center",
+    "alignLeft": "Left",
+    "alignRight": "Right",
+    "sizeLabel": "Size",
+    "strokeLabel": "Outline",
+    "offsetLabel": "Margin",
+    "widthLabel": "Export width",
+    "textColor": "Text",
+    "outlineColor": "Outline",
+    "uppercaseLabel": "CAPS",
+    "formatLabel": "Format",
+    "clearText": "Clear text",
+    "resetSettings": "Reset settings",
+    "undo": "Undo",
+    "fullLabel": "Full",
+    "cropLabel": "Crop",
+    "cropOffsetLabel": "Band Y",
+    "subtitlePlaceholder": "Subtitle text (optional)",
+    "moveUp": "Move frame up",
+    "moveDown": "Move frame down",
+    "removeFrame": "Remove frame",
+    "exportedOk": "Exported without watermark",
+    "copiedOk": "Image copied to clipboard",
+    "copiedLinkOk": "Caption and link copied",
+    "copyUnsupported": "Image copy is unavailable here. Use Export instead.",
+    "shareUnsupported": "Sharing is unavailable here. Image exported or link copied.",
+    "pasteHint": "Press Ctrl+V (⌘V) to paste an image.",
+    "pasteEmpty": "No image found in clipboard.",
+    "maxFramesReached": "Up to 12 frames are supported to keep mobile browsers stable.",
+    "invalidImage": "Could not read that image file.",
+    "addedImages": "Added {n} image(s)",
+    "replacedImage": "Photo updated",
+    "frameRemoved": "Frame removed",
+    "sampleLoaded": "Sample scenes restored",
+    "textCleared": "Text cleared",
+    "settingsReset": "Settings reset to defaults",
+    "memoryScaled": "Output scaled to {w} × {h} px to stay within mobile browser memory limits.",
+    "loadError": "Something went wrong. Tap Reset settings in Help if needed.",
+    "helpIntro": "Stitch movie screenshots with stacked subtitle bands, or make classic top/bottom memes. One click aligns font, size, color and outline across every line.",
+    "helpPrivacy": "Everything renders locally in your browser with zero watermarks and zero uploads. Text and style preferences are saved locally; uploaded photos stay in device memory only.",
+    "helpShortcuts": "Drop images onto the preview, paste with Ctrl+V / ⌘V, press ? for Help, Esc to close dialogs, and Ctrl+S / ⌘S to save the standalone offline HTML."
+  },
+  "pt": {
+    "name": "Português",
+    "pastTitle": "Histórico de versões",
+    "pastCurrent": "Versão atual",
+    "pastHint": "Abra uma versão fixa em outra aba com configurações separadas ou baixe o arquivo HTML. A versão atual não muda.",
+    "openPast": "Abrir",
+    "savePast": "Baixar",
+    "pastAll": "Ver todas as versões",
+    "pastLoading": "Carregando…",
+    "pastEmpty": "Não há versões anteriores disponíveis.",
+    "pastUnavailable": "Confira a conexão e abra o histórico novamente.",
+    "language": "Idioma",
+    "auto": "Automático",
+    "help": "Ajuda",
+    "close": "Fechar",
+    "installApple": "No Safari, toque em Compartilhar → Adicionar à Tela de Início → Adicionar.",
+    "installAndroid": "No Chrome, abra o menu ⋮, escolha Instalar ou Adicionar à tela inicial e siga as instruções.",
+    "download": "Baixar HTML para uso offline",
+    "browserUpdates": "O navegador procura atualizações ao abrir a página.",
+    "updates": "Para atualizar o aplicativo instalado, toque em “Verificar e instalar atualizações”. A nova versão será usada na próxima abertura.",
+    "downloadHelp": "Salva a versão atual como HTML offline. O download não atualiza o aplicativo instalado. Baixe o arquivo novamente após atualizar.",
+    "fixedVersion": "O arquivo HTML não se atualiza sozinho, mesmo com internet. Baixe-o novamente para obter uma versão mais recente.",
+    "author": "TaiOne soa como Taiwan. Se você gostar destas pequenas ferramentas, espero que goste um pouquinho mais de Taiwan também.",
+    "feedback": "Relatar problema / sugestão / ideia",
+    "clear": "Limpar",
+    "checkUpdate": "Verificar e instalar atualizações",
+    "checking": "Verificando…",
+    "latest": "Você já tem a versão mais recente.",
+    "updated": "A nova versão será aplicada na próxima vez que abrir o app.",
+    "updateFailed": "Falha ao atualizar. Confira a conexão e tente novamente.",
+    "appName": "Meme & Subtitle",
+    "otherApps": "Explore more apps by TaiOne ↗",
+    "dropHere": "Drop images here",
+    "noWatermark": "No watermark",
+    "sampleBadge": "Sample",
+    "customBadge": "Your photos",
+    "exportPng": "Export PNG",
+    "exportJpg": "Export JPG",
+    "copyImage": "Copy",
+    "shareBtn": "Share",
+    "modeStitch": "Subtitle Stitch",
+    "modeMeme": "Classic Meme",
+    "addImages": "Add images",
+    "replacePhoto": "Replace photo",
+    "pasteImage": "Paste",
+    "loadSample": "Sample",
+    "framesHeading": "Frames",
+    "stitchHint": "Frame 1 stays full; later frames crop to the subtitle band. Leave text empty to keep original movie subtitles.",
+    "bandHeight": "Subtitle band height",
+    "frameGap": "Divider gap",
+    "memeHeading": "Captions",
+    "topText": "Top text",
+    "bottomText": "Bottom text",
+    "topPlaceholder": "Top caption",
+    "bottomPlaceholder": "Bottom caption",
+    "layoutLabel": "Layout",
+    "layoutOverlay": "Overlay",
+    "layoutWhite": "White bar",
+    "layoutBlack": "Black bar",
+    "aspectLabel": "Aspect",
+    "aspectOriginal": "Original",
+    "styleHeading": "Align font & outline",
+    "presetCinema": "Cinema",
+    "presetImpact": "Impact",
+    "presetClean": "Clean",
+    "presetBox": "Caption box",
+    "fontLabel": "Font",
+    "fontSans": "Sans",
+    "fontImpact": "Impact",
+    "fontSerif": "Serif",
+    "fontMono": "Mono",
+    "alignLabel": "Align",
+    "alignCenter": "Center",
+    "alignLeft": "Left",
+    "alignRight": "Right",
+    "sizeLabel": "Size",
+    "strokeLabel": "Outline",
+    "offsetLabel": "Margin",
+    "widthLabel": "Export width",
+    "textColor": "Text",
+    "outlineColor": "Outline",
+    "uppercaseLabel": "CAPS",
+    "formatLabel": "Format",
+    "clearText": "Clear text",
+    "resetSettings": "Reset settings",
+    "undo": "Undo",
+    "fullLabel": "Full",
+    "cropLabel": "Crop",
+    "cropOffsetLabel": "Band Y",
+    "subtitlePlaceholder": "Subtitle text (optional)",
+    "moveUp": "Move frame up",
+    "moveDown": "Move frame down",
+    "removeFrame": "Remove frame",
+    "exportedOk": "Exported without watermark",
+    "copiedOk": "Image copied to clipboard",
+    "copiedLinkOk": "Caption and link copied",
+    "copyUnsupported": "Image copy is unavailable here. Use Export instead.",
+    "shareUnsupported": "Sharing is unavailable here. Image exported or link copied.",
+    "pasteHint": "Press Ctrl+V (⌘V) to paste an image.",
+    "pasteEmpty": "No image found in clipboard.",
+    "maxFramesReached": "Up to 12 frames are supported to keep mobile browsers stable.",
+    "invalidImage": "Could not read that image file.",
+    "addedImages": "Added {n} image(s)",
+    "replacedImage": "Photo updated",
+    "frameRemoved": "Frame removed",
+    "sampleLoaded": "Sample scenes restored",
+    "textCleared": "Text cleared",
+    "settingsReset": "Settings reset to defaults",
+    "memoryScaled": "Output scaled to {w} × {h} px to stay within mobile browser memory limits.",
+    "loadError": "Something went wrong. Tap Reset settings in Help if needed.",
+    "helpIntro": "Stitch movie screenshots with stacked subtitle bands, or make classic top/bottom memes. One click aligns font, size, color and outline across every line.",
+    "helpPrivacy": "Everything renders locally in your browser with zero watermarks and zero uploads. Text and style preferences are saved locally; uploaded photos stay in device memory only.",
+    "helpShortcuts": "Drop images onto the preview, paste with Ctrl+V / ⌘V, press ? for Help, Esc to close dialogs, and Ctrl+S / ⌘S to save the standalone offline HTML."
+  },
+  "fr": {
+    "name": "Français",
+    "pastTitle": "Historique des versions",
+    "pastCurrent": "Version actuelle",
+    "pastHint": "Ouvrez une version fixe dans un nouvel onglet avec ses propres réglages ou téléchargez le fichier HTML. La version actuelle reste inchangée.",
+    "openPast": "Ouvrir",
+    "savePast": "Télécharger",
+    "pastAll": "Voir toutes les versions",
+    "pastLoading": "Chargement…",
+    "pastEmpty": "Aucune version antérieure disponible.",
+    "pastUnavailable": "Vérifiez votre connexion et rouvrez l’historique.",
+    "language": "Langue",
+    "auto": "Automatique",
+    "help": "Aide",
+    "close": "Fermer",
+    "installApple": "Dans Safari, touchez Partager → Sur l’écran d’accueil → Ajouter.",
+    "installAndroid": "Dans Chrome, ouvrez le menu ⋮, choisissez Installer ou Ajouter à l’écran d’accueil, puis suivez les instructions.",
+    "download": "Télécharger le fichier HTML hors ligne",
+    "browserUpdates": "Le navigateur recherche les mises à jour à chaque ouverture.",
+    "updates": "Pour mettre à jour l’application installée, choisissez « Rechercher et installer les mises à jour ». La mise à jour prendra effet à la prochaine ouverture.",
+    "downloadHelp": "Enregistre la version actuelle en HTML hors ligne sans mettre à jour l’application installée. Téléchargez à nouveau le fichier après la mise à jour.",
+    "fixedVersion": "Le fichier HTML ne se met jamais à jour automatiquement, même en ligne. Téléchargez-le à nouveau pour obtenir une version plus récente.",
+    "author": "TaiOne se prononce presque comme Taïwan. Si ces petits outils vous plaisent, j’espère qu’ils vous feront aimer Taïwan un peu plus.",
+    "feedback": "Signaler un bug / suggestion / idée",
+    "clear": "Effacer",
+    "checkUpdate": "Rechercher et installer les mises à jour",
+    "checking": "Vérification…",
+    "latest": "La version est à jour.",
+    "updated": "La mise à jour s’appliquera à la prochaine ouverture.",
+    "updateFailed": "Échec de la mise à jour. Vérifiez la connexion et réessayez.",
+    "appName": "Meme & Subtitle",
+    "otherApps": "Explore more apps by TaiOne ↗",
+    "dropHere": "Drop images here",
+    "noWatermark": "No watermark",
+    "sampleBadge": "Sample",
+    "customBadge": "Your photos",
+    "exportPng": "Export PNG",
+    "exportJpg": "Export JPG",
+    "copyImage": "Copy",
+    "shareBtn": "Share",
+    "modeStitch": "Subtitle Stitch",
+    "modeMeme": "Classic Meme",
+    "addImages": "Add images",
+    "replacePhoto": "Replace photo",
+    "pasteImage": "Paste",
+    "loadSample": "Sample",
+    "framesHeading": "Frames",
+    "stitchHint": "Frame 1 stays full; later frames crop to the subtitle band. Leave text empty to keep original movie subtitles.",
+    "bandHeight": "Subtitle band height",
+    "frameGap": "Divider gap",
+    "memeHeading": "Captions",
+    "topText": "Top text",
+    "bottomText": "Bottom text",
+    "topPlaceholder": "Top caption",
+    "bottomPlaceholder": "Bottom caption",
+    "layoutLabel": "Layout",
+    "layoutOverlay": "Overlay",
+    "layoutWhite": "White bar",
+    "layoutBlack": "Black bar",
+    "aspectLabel": "Aspect",
+    "aspectOriginal": "Original",
+    "styleHeading": "Align font & outline",
+    "presetCinema": "Cinema",
+    "presetImpact": "Impact",
+    "presetClean": "Clean",
+    "presetBox": "Caption box",
+    "fontLabel": "Font",
+    "fontSans": "Sans",
+    "fontImpact": "Impact",
+    "fontSerif": "Serif",
+    "fontMono": "Mono",
+    "alignLabel": "Align",
+    "alignCenter": "Center",
+    "alignLeft": "Left",
+    "alignRight": "Right",
+    "sizeLabel": "Size",
+    "strokeLabel": "Outline",
+    "offsetLabel": "Margin",
+    "widthLabel": "Export width",
+    "textColor": "Text",
+    "outlineColor": "Outline",
+    "uppercaseLabel": "CAPS",
+    "formatLabel": "Format",
+    "clearText": "Clear text",
+    "resetSettings": "Reset settings",
+    "undo": "Undo",
+    "fullLabel": "Full",
+    "cropLabel": "Crop",
+    "cropOffsetLabel": "Band Y",
+    "subtitlePlaceholder": "Subtitle text (optional)",
+    "moveUp": "Move frame up",
+    "moveDown": "Move frame down",
+    "removeFrame": "Remove frame",
+    "exportedOk": "Exported without watermark",
+    "copiedOk": "Image copied to clipboard",
+    "copiedLinkOk": "Caption and link copied",
+    "copyUnsupported": "Image copy is unavailable here. Use Export instead.",
+    "shareUnsupported": "Sharing is unavailable here. Image exported or link copied.",
+    "pasteHint": "Press Ctrl+V (⌘V) to paste an image.",
+    "pasteEmpty": "No image found in clipboard.",
+    "maxFramesReached": "Up to 12 frames are supported to keep mobile browsers stable.",
+    "invalidImage": "Could not read that image file.",
+    "addedImages": "Added {n} image(s)",
+    "replacedImage": "Photo updated",
+    "frameRemoved": "Frame removed",
+    "sampleLoaded": "Sample scenes restored",
+    "textCleared": "Text cleared",
+    "settingsReset": "Settings reset to defaults",
+    "memoryScaled": "Output scaled to {w} × {h} px to stay within mobile browser memory limits.",
+    "loadError": "Something went wrong. Tap Reset settings in Help if needed.",
+    "helpIntro": "Stitch movie screenshots with stacked subtitle bands, or make classic top/bottom memes. One click aligns font, size, color and outline across every line.",
+    "helpPrivacy": "Everything renders locally in your browser with zero watermarks and zero uploads. Text and style preferences are saved locally; uploaded photos stay in device memory only.",
+    "helpShortcuts": "Drop images onto the preview, paste with Ctrl+V / ⌘V, press ? for Help, Esc to close dialogs, and Ctrl+S / ⌘S to save the standalone offline HTML."
+  },
+  "de": {
+    "name": "Deutsch",
+    "pastTitle": "Versionsverlauf",
+    "pastCurrent": "Aktuelle Version",
+    "pastHint": "Öffne eine feste Version mit eigenen Einstellungen in einem neuen Tab oder lade die HTML-Datei herunter. Die aktuelle Version bleibt unverändert.",
+    "openPast": "Öffnen",
+    "savePast": "Herunterladen",
+    "pastAll": "Alle Versionen anzeigen",
+    "pastLoading": "Wird geladen…",
+    "pastEmpty": "Keine älteren Versionen verfügbar.",
+    "pastUnavailable": "Prüfe die Internetverbindung und öffne den Versionsverlauf erneut.",
+    "language": "Sprache",
+    "auto": "Automatisch",
+    "help": "Hilfe",
+    "close": "Schließen",
+    "installApple": "In Safari auf Teilen → Zum Home-Bildschirm → Hinzufügen tippen.",
+    "installAndroid": "Öffne in Chrome das Menü ⋮, wähle „Installieren“ oder „Zum Startbildschirm hinzufügen“ und folge den Anweisungen.",
+    "download": "HTML für die Offline-Nutzung laden",
+    "browserUpdates": "Der Browser sucht bei jedem Öffnen nach Updates.",
+    "updates": "Zum Aktualisieren der installierten App „Updates suchen und installieren“ wählen. Die neue Version wird beim nächsten Öffnen aktiv.",
+    "downloadHelp": "Speichert die aktuelle Version als Offline-HTML. Die installierte App bleibt unverändert. Nach einem Update die Datei erneut herunterladen.",
+    "fixedVersion": "Die HTML-Datei wird auch mit Internetverbindung nicht automatisch aktualisiert. Lade sie für eine neuere Version erneut herunter.",
+    "author": "TaiOne klingt wie Taiwan. Wenn dir diese kleinen Helfer gefallen, hoffe ich, dass dir auch Taiwan ein wenig mehr ans Herz wächst.",
+    "feedback": "Problem melden / Vorschlag / Wunsch",
+    "clear": "Löschen",
+    "checkUpdate": "Updates suchen und installieren",
+    "checking": "Suche läuft…",
+    "latest": "Die Version ist aktuell.",
+    "updated": "Das Update wird beim nächsten Öffnen wirksam.",
+    "updateFailed": "Update fehlgeschlagen. Prüfe die Verbindung und versuche es erneut.",
+    "appName": "Meme & Subtitle",
+    "otherApps": "Explore more apps by TaiOne ↗",
+    "dropHere": "Drop images here",
+    "noWatermark": "No watermark",
+    "sampleBadge": "Sample",
+    "customBadge": "Your photos",
+    "exportPng": "Export PNG",
+    "exportJpg": "Export JPG",
+    "copyImage": "Copy",
+    "shareBtn": "Share",
+    "modeStitch": "Subtitle Stitch",
+    "modeMeme": "Classic Meme",
+    "addImages": "Add images",
+    "replacePhoto": "Replace photo",
+    "pasteImage": "Paste",
+    "loadSample": "Sample",
+    "framesHeading": "Frames",
+    "stitchHint": "Frame 1 stays full; later frames crop to the subtitle band. Leave text empty to keep original movie subtitles.",
+    "bandHeight": "Subtitle band height",
+    "frameGap": "Divider gap",
+    "memeHeading": "Captions",
+    "topText": "Top text",
+    "bottomText": "Bottom text",
+    "topPlaceholder": "Top caption",
+    "bottomPlaceholder": "Bottom caption",
+    "layoutLabel": "Layout",
+    "layoutOverlay": "Overlay",
+    "layoutWhite": "White bar",
+    "layoutBlack": "Black bar",
+    "aspectLabel": "Aspect",
+    "aspectOriginal": "Original",
+    "styleHeading": "Align font & outline",
+    "presetCinema": "Cinema",
+    "presetImpact": "Impact",
+    "presetClean": "Clean",
+    "presetBox": "Caption box",
+    "fontLabel": "Font",
+    "fontSans": "Sans",
+    "fontImpact": "Impact",
+    "fontSerif": "Serif",
+    "fontMono": "Mono",
+    "alignLabel": "Align",
+    "alignCenter": "Center",
+    "alignLeft": "Left",
+    "alignRight": "Right",
+    "sizeLabel": "Size",
+    "strokeLabel": "Outline",
+    "offsetLabel": "Margin",
+    "widthLabel": "Export width",
+    "textColor": "Text",
+    "outlineColor": "Outline",
+    "uppercaseLabel": "CAPS",
+    "formatLabel": "Format",
+    "clearText": "Clear text",
+    "resetSettings": "Reset settings",
+    "undo": "Undo",
+    "fullLabel": "Full",
+    "cropLabel": "Crop",
+    "cropOffsetLabel": "Band Y",
+    "subtitlePlaceholder": "Subtitle text (optional)",
+    "moveUp": "Move frame up",
+    "moveDown": "Move frame down",
+    "removeFrame": "Remove frame",
+    "exportedOk": "Exported without watermark",
+    "copiedOk": "Image copied to clipboard",
+    "copiedLinkOk": "Caption and link copied",
+    "copyUnsupported": "Image copy is unavailable here. Use Export instead.",
+    "shareUnsupported": "Sharing is unavailable here. Image exported or link copied.",
+    "pasteHint": "Press Ctrl+V (⌘V) to paste an image.",
+    "pasteEmpty": "No image found in clipboard.",
+    "maxFramesReached": "Up to 12 frames are supported to keep mobile browsers stable.",
+    "invalidImage": "Could not read that image file.",
+    "addedImages": "Added {n} image(s)",
+    "replacedImage": "Photo updated",
+    "frameRemoved": "Frame removed",
+    "sampleLoaded": "Sample scenes restored",
+    "textCleared": "Text cleared",
+    "settingsReset": "Settings reset to defaults",
+    "memoryScaled": "Output scaled to {w} × {h} px to stay within mobile browser memory limits.",
+    "loadError": "Something went wrong. Tap Reset settings in Help if needed.",
+    "helpIntro": "Stitch movie screenshots with stacked subtitle bands, or make classic top/bottom memes. One click aligns font, size, color and outline across every line.",
+    "helpPrivacy": "Everything renders locally in your browser with zero watermarks and zero uploads. Text and style preferences are saved locally; uploaded photos stay in device memory only.",
+    "helpShortcuts": "Drop images onto the preview, paste with Ctrl+V / ⌘V, press ? for Help, Esc to close dialogs, and Ctrl+S / ⌘S to save the standalone offline HTML."
+  },
+  "it": {
+    "name": "Italiano",
+    "pastTitle": "Cronologia versioni",
+    "pastCurrent": "Versione attuale",
+    "pastHint": "Apri una versione fissa in una nuova scheda con impostazioni separate o scarica il file HTML. La versione attuale non cambia.",
+    "openPast": "Apri",
+    "savePast": "Scarica",
+    "pastAll": "Mostra tutte le versioni",
+    "pastLoading": "Caricamento…",
+    "pastEmpty": "Nessuna versione precedente disponibile.",
+    "pastUnavailable": "Controlla la connessione e riapri la cronologia.",
+    "language": "Lingua",
+    "auto": "Automatica",
+    "help": "Guida",
+    "close": "Chiudi",
+    "installApple": "In Safari tocca Condividi → Aggiungi alla schermata Home → Aggiungi.",
+    "installAndroid": "In Chrome, apri il menu ⋮, scegli Installa o Aggiungi a schermata Home e segui le istruzioni.",
+    "download": "Scarica HTML per l’uso offline",
+    "browserUpdates": "Il browser cerca aggiornamenti a ogni apertura.",
+    "updates": "Per aggiornare l’app installata, seleziona «Cerca e installa aggiornamenti». La nuova versione sarà attiva alla prossima apertura.",
+    "downloadHelp": "Salva la versione attuale come HTML offline senza aggiornare l’app installata. Scarica di nuovo il file dopo l’aggiornamento.",
+    "fixedVersion": "Il file HTML non si aggiorna da solo, nemmeno online. Scaricalo di nuovo per ottenere una versione più recente.",
+    "author": "TaiOne suona come Taiwan. Se questi piccoli strumenti ti piacciono, spero che ti facciano amare un po’ di più anche Taiwan.",
+    "feedback": "Segnala problema / suggerimento / idea",
+    "clear": "Azzera",
+    "checkUpdate": "Cerca e installa aggiornamenti",
+    "checking": "Verifica in corso…",
+    "latest": "Hai già la versione più recente.",
+    "updated": "L’aggiornamento sarà applicato alla prossima apertura.",
+    "updateFailed": "Aggiornamento non riuscito. Verifica la connessione e riprova.",
+    "appName": "Meme & Subtitle",
+    "otherApps": "Explore more apps by TaiOne ↗",
+    "dropHere": "Drop images here",
+    "noWatermark": "No watermark",
+    "sampleBadge": "Sample",
+    "customBadge": "Your photos",
+    "exportPng": "Export PNG",
+    "exportJpg": "Export JPG",
+    "copyImage": "Copy",
+    "shareBtn": "Share",
+    "modeStitch": "Subtitle Stitch",
+    "modeMeme": "Classic Meme",
+    "addImages": "Add images",
+    "replacePhoto": "Replace photo",
+    "pasteImage": "Paste",
+    "loadSample": "Sample",
+    "framesHeading": "Frames",
+    "stitchHint": "Frame 1 stays full; later frames crop to the subtitle band. Leave text empty to keep original movie subtitles.",
+    "bandHeight": "Subtitle band height",
+    "frameGap": "Divider gap",
+    "memeHeading": "Captions",
+    "topText": "Top text",
+    "bottomText": "Bottom text",
+    "topPlaceholder": "Top caption",
+    "bottomPlaceholder": "Bottom caption",
+    "layoutLabel": "Layout",
+    "layoutOverlay": "Overlay",
+    "layoutWhite": "White bar",
+    "layoutBlack": "Black bar",
+    "aspectLabel": "Aspect",
+    "aspectOriginal": "Original",
+    "styleHeading": "Align font & outline",
+    "presetCinema": "Cinema",
+    "presetImpact": "Impact",
+    "presetClean": "Clean",
+    "presetBox": "Caption box",
+    "fontLabel": "Font",
+    "fontSans": "Sans",
+    "fontImpact": "Impact",
+    "fontSerif": "Serif",
+    "fontMono": "Mono",
+    "alignLabel": "Align",
+    "alignCenter": "Center",
+    "alignLeft": "Left",
+    "alignRight": "Right",
+    "sizeLabel": "Size",
+    "strokeLabel": "Outline",
+    "offsetLabel": "Margin",
+    "widthLabel": "Export width",
+    "textColor": "Text",
+    "outlineColor": "Outline",
+    "uppercaseLabel": "CAPS",
+    "formatLabel": "Format",
+    "clearText": "Clear text",
+    "resetSettings": "Reset settings",
+    "undo": "Undo",
+    "fullLabel": "Full",
+    "cropLabel": "Crop",
+    "cropOffsetLabel": "Band Y",
+    "subtitlePlaceholder": "Subtitle text (optional)",
+    "moveUp": "Move frame up",
+    "moveDown": "Move frame down",
+    "removeFrame": "Remove frame",
+    "exportedOk": "Exported without watermark",
+    "copiedOk": "Image copied to clipboard",
+    "copiedLinkOk": "Caption and link copied",
+    "copyUnsupported": "Image copy is unavailable here. Use Export instead.",
+    "shareUnsupported": "Sharing is unavailable here. Image exported or link copied.",
+    "pasteHint": "Press Ctrl+V (⌘V) to paste an image.",
+    "pasteEmpty": "No image found in clipboard.",
+    "maxFramesReached": "Up to 12 frames are supported to keep mobile browsers stable.",
+    "invalidImage": "Could not read that image file.",
+    "addedImages": "Added {n} image(s)",
+    "replacedImage": "Photo updated",
+    "frameRemoved": "Frame removed",
+    "sampleLoaded": "Sample scenes restored",
+    "textCleared": "Text cleared",
+    "settingsReset": "Settings reset to defaults",
+    "memoryScaled": "Output scaled to {w} × {h} px to stay within mobile browser memory limits.",
+    "loadError": "Something went wrong. Tap Reset settings in Help if needed.",
+    "helpIntro": "Stitch movie screenshots with stacked subtitle bands, or make classic top/bottom memes. One click aligns font, size, color and outline across every line.",
+    "helpPrivacy": "Everything renders locally in your browser with zero watermarks and zero uploads. Text and style preferences are saved locally; uploaded photos stay in device memory only.",
+    "helpShortcuts": "Drop images onto the preview, paste with Ctrl+V / ⌘V, press ? for Help, Esc to close dialogs, and Ctrl+S / ⌘S to save the standalone offline HTML."
+  },
+  "ru": {
+    "name": "Русский",
+    "pastTitle": "История версий",
+    "pastCurrent": "Текущая версия",
+    "pastHint": "Откройте версию без автообновлений в новой вкладке с отдельными настройками или скачайте HTML-файл. Текущая версия не изменится.",
+    "openPast": "Открыть",
+    "savePast": "Скачать",
+    "pastAll": "Все версии",
+    "pastLoading": "Загрузка…",
+    "pastEmpty": "Нет доступных предыдущих версий.",
+    "pastUnavailable": "Проверьте подключение и снова откройте историю версий.",
+    "language": "Язык",
+    "auto": "Автоматически",
+    "help": "Справка",
+    "close": "Закрыть",
+    "installApple": "В Safari нажмите «Поделиться» → «На экран Домой» → «Добавить».",
+    "installAndroid": "В Chrome откройте меню ⋮, выберите «Установить» или «Добавить на главный экран» и следуйте инструкциям.",
+    "download": "Скачать HTML для работы офлайн",
+    "browserUpdates": "При каждом открытии браузер проверяет обновления.",
+    "updates": "Чтобы обновить установленное приложение, нажмите «Проверить и установить обновления». Новая версия откроется при следующем запуске.",
+    "downloadHelp": "Сохраните текущую версию в автономный HTML-файл. Скачивание не обновляет установленное приложение. После обновления скачайте файл снова.",
+    "fixedVersion": "HTML-файл не обновляется автоматически даже при подключении к интернету. Чтобы получить новую версию, скачайте файл ещё раз.",
+    "author": "TaiOne созвучно слову «Тайвань». Надеюсь, если вам понравятся эти маленькие инструменты, Тайвань тоже станет вам чуточку ближе.",
+    "feedback": "Сообщить о проблеме / идея / пожелание",
+    "clear": "Сброс",
+    "checkUpdate": "Проверить и установить обновления",
+    "checking": "Проверка…",
+    "latest": "У вас последняя версия.",
+    "updated": "Новая версия будет доступна при следующем запуске.",
+    "updateFailed": "Не удалось обновить. Проверьте подключение и повторите попытку.",
+    "appName": "Meme & Subtitle",
+    "otherApps": "Explore more apps by TaiOne ↗",
+    "dropHere": "Drop images here",
+    "noWatermark": "No watermark",
+    "sampleBadge": "Sample",
+    "customBadge": "Your photos",
+    "exportPng": "Export PNG",
+    "exportJpg": "Export JPG",
+    "copyImage": "Copy",
+    "shareBtn": "Share",
+    "modeStitch": "Subtitle Stitch",
+    "modeMeme": "Classic Meme",
+    "addImages": "Add images",
+    "replacePhoto": "Replace photo",
+    "pasteImage": "Paste",
+    "loadSample": "Sample",
+    "framesHeading": "Frames",
+    "stitchHint": "Frame 1 stays full; later frames crop to the subtitle band. Leave text empty to keep original movie subtitles.",
+    "bandHeight": "Subtitle band height",
+    "frameGap": "Divider gap",
+    "memeHeading": "Captions",
+    "topText": "Top text",
+    "bottomText": "Bottom text",
+    "topPlaceholder": "Top caption",
+    "bottomPlaceholder": "Bottom caption",
+    "layoutLabel": "Layout",
+    "layoutOverlay": "Overlay",
+    "layoutWhite": "White bar",
+    "layoutBlack": "Black bar",
+    "aspectLabel": "Aspect",
+    "aspectOriginal": "Original",
+    "styleHeading": "Align font & outline",
+    "presetCinema": "Cinema",
+    "presetImpact": "Impact",
+    "presetClean": "Clean",
+    "presetBox": "Caption box",
+    "fontLabel": "Font",
+    "fontSans": "Sans",
+    "fontImpact": "Impact",
+    "fontSerif": "Serif",
+    "fontMono": "Mono",
+    "alignLabel": "Align",
+    "alignCenter": "Center",
+    "alignLeft": "Left",
+    "alignRight": "Right",
+    "sizeLabel": "Size",
+    "strokeLabel": "Outline",
+    "offsetLabel": "Margin",
+    "widthLabel": "Export width",
+    "textColor": "Text",
+    "outlineColor": "Outline",
+    "uppercaseLabel": "CAPS",
+    "formatLabel": "Format",
+    "clearText": "Clear text",
+    "resetSettings": "Reset settings",
+    "undo": "Undo",
+    "fullLabel": "Full",
+    "cropLabel": "Crop",
+    "cropOffsetLabel": "Band Y",
+    "subtitlePlaceholder": "Subtitle text (optional)",
+    "moveUp": "Move frame up",
+    "moveDown": "Move frame down",
+    "removeFrame": "Remove frame",
+    "exportedOk": "Exported without watermark",
+    "copiedOk": "Image copied to clipboard",
+    "copiedLinkOk": "Caption and link copied",
+    "copyUnsupported": "Image copy is unavailable here. Use Export instead.",
+    "shareUnsupported": "Sharing is unavailable here. Image exported or link copied.",
+    "pasteHint": "Press Ctrl+V (⌘V) to paste an image.",
+    "pasteEmpty": "No image found in clipboard.",
+    "maxFramesReached": "Up to 12 frames are supported to keep mobile browsers stable.",
+    "invalidImage": "Could not read that image file.",
+    "addedImages": "Added {n} image(s)",
+    "replacedImage": "Photo updated",
+    "frameRemoved": "Frame removed",
+    "sampleLoaded": "Sample scenes restored",
+    "textCleared": "Text cleared",
+    "settingsReset": "Settings reset to defaults",
+    "memoryScaled": "Output scaled to {w} × {h} px to stay within mobile browser memory limits.",
+    "loadError": "Something went wrong. Tap Reset settings in Help if needed.",
+    "helpIntro": "Stitch movie screenshots with stacked subtitle bands, or make classic top/bottom memes. One click aligns font, size, color and outline across every line.",
+    "helpPrivacy": "Everything renders locally in your browser with zero watermarks and zero uploads. Text and style preferences are saved locally; uploaded photos stay in device memory only.",
+    "helpShortcuts": "Drop images onto the preview, paste with Ctrl+V / ⌘V, press ? for Help, Esc to close dialogs, and Ctrl+S / ⌘S to save the standalone offline HTML."
+  },
+  "tr": {
+    "name": "Türkçe",
+    "pastTitle": "Sürüm geçmişi",
+    "pastCurrent": "Geçerli sürüm",
+    "pastHint": "Ayarları ayrı tutulan sabit bir sürümü yeni sekmede açın veya HTML dosyasını indirin. Geçerli sürüm değişmez.",
+    "openPast": "Aç",
+    "savePast": "İndir",
+    "pastAll": "Tüm sürümleri göster",
+    "pastLoading": "Yükleniyor…",
+    "pastEmpty": "Önceki sürüm yok.",
+    "pastUnavailable": "Bağlantıyı kontrol edip sürüm geçmişini yeniden açın.",
+    "language": "Dil",
+    "auto": "Otomatik",
+    "help": "Yardım",
+    "close": "Kapat",
+    "installApple": "Safari’de Paylaş → Ana Ekrana Ekle → Ekle seçeneklerine dokunun.",
+    "installAndroid": "Chrome’da ⋮ menüsünü açın, Yükle veya Ana ekrana ekle seçeneğine dokunun ve talimatları izleyin.",
+    "download": "Çevrimdışı HTML dosyasını indir",
+    "browserUpdates": "Tarayıcı her açılışta güncellemeleri denetler.",
+    "updates": "Yüklü uygulamayı güncellemek için “Güncellemeleri denetle ve yükle” seçeneğine dokunun. Yeni sürüm bir sonraki açılışta etkinleşir.",
+    "downloadHelp": "Geçerli sürümü çevrimdışı HTML olarak kaydeder. Yüklü uygulama güncellenmez. Güncellemeden sonra dosyayı yeniden indirin.",
+    "fixedVersion": "HTML dosyası internete bağlıyken bile otomatik olarak güncellenmez. Yeni sürüm için dosyayı yeniden indirin.",
+    "author": "TaiOne, Tayvan gibi okunuyor. Umarım bu küçük araçları beğenir ve Tayvan’ı da biraz daha seversiniz.",
+    "feedback": "Sorun bildir / öneri / yeni uygulama isteği",
+    "clear": "Sıfırla",
+    "checkUpdate": "Güncellemeleri denetle ve yükle",
+    "checking": "Kontrol ediliyor…",
+    "latest": "Sürüm güncel.",
+    "updated": "Güncelleme bir sonraki açılışta uygulanacak.",
+    "updateFailed": "Güncelleme başarısız. Bağlantıyı kontrol edip tekrar deneyin.",
+    "appName": "Meme & Subtitle",
+    "otherApps": "Explore more apps by TaiOne ↗",
+    "dropHere": "Drop images here",
+    "noWatermark": "No watermark",
+    "sampleBadge": "Sample",
+    "customBadge": "Your photos",
+    "exportPng": "Export PNG",
+    "exportJpg": "Export JPG",
+    "copyImage": "Copy",
+    "shareBtn": "Share",
+    "modeStitch": "Subtitle Stitch",
+    "modeMeme": "Classic Meme",
+    "addImages": "Add images",
+    "replacePhoto": "Replace photo",
+    "pasteImage": "Paste",
+    "loadSample": "Sample",
+    "framesHeading": "Frames",
+    "stitchHint": "Frame 1 stays full; later frames crop to the subtitle band. Leave text empty to keep original movie subtitles.",
+    "bandHeight": "Subtitle band height",
+    "frameGap": "Divider gap",
+    "memeHeading": "Captions",
+    "topText": "Top text",
+    "bottomText": "Bottom text",
+    "topPlaceholder": "Top caption",
+    "bottomPlaceholder": "Bottom caption",
+    "layoutLabel": "Layout",
+    "layoutOverlay": "Overlay",
+    "layoutWhite": "White bar",
+    "layoutBlack": "Black bar",
+    "aspectLabel": "Aspect",
+    "aspectOriginal": "Original",
+    "styleHeading": "Align font & outline",
+    "presetCinema": "Cinema",
+    "presetImpact": "Impact",
+    "presetClean": "Clean",
+    "presetBox": "Caption box",
+    "fontLabel": "Font",
+    "fontSans": "Sans",
+    "fontImpact": "Impact",
+    "fontSerif": "Serif",
+    "fontMono": "Mono",
+    "alignLabel": "Align",
+    "alignCenter": "Center",
+    "alignLeft": "Left",
+    "alignRight": "Right",
+    "sizeLabel": "Size",
+    "strokeLabel": "Outline",
+    "offsetLabel": "Margin",
+    "widthLabel": "Export width",
+    "textColor": "Text",
+    "outlineColor": "Outline",
+    "uppercaseLabel": "CAPS",
+    "formatLabel": "Format",
+    "clearText": "Clear text",
+    "resetSettings": "Reset settings",
+    "undo": "Undo",
+    "fullLabel": "Full",
+    "cropLabel": "Crop",
+    "cropOffsetLabel": "Band Y",
+    "subtitlePlaceholder": "Subtitle text (optional)",
+    "moveUp": "Move frame up",
+    "moveDown": "Move frame down",
+    "removeFrame": "Remove frame",
+    "exportedOk": "Exported without watermark",
+    "copiedOk": "Image copied to clipboard",
+    "copiedLinkOk": "Caption and link copied",
+    "copyUnsupported": "Image copy is unavailable here. Use Export instead.",
+    "shareUnsupported": "Sharing is unavailable here. Image exported or link copied.",
+    "pasteHint": "Press Ctrl+V (⌘V) to paste an image.",
+    "pasteEmpty": "No image found in clipboard.",
+    "maxFramesReached": "Up to 12 frames are supported to keep mobile browsers stable.",
+    "invalidImage": "Could not read that image file.",
+    "addedImages": "Added {n} image(s)",
+    "replacedImage": "Photo updated",
+    "frameRemoved": "Frame removed",
+    "sampleLoaded": "Sample scenes restored",
+    "textCleared": "Text cleared",
+    "settingsReset": "Settings reset to defaults",
+    "memoryScaled": "Output scaled to {w} × {h} px to stay within mobile browser memory limits.",
+    "loadError": "Something went wrong. Tap Reset settings in Help if needed.",
+    "helpIntro": "Stitch movie screenshots with stacked subtitle bands, or make classic top/bottom memes. One click aligns font, size, color and outline across every line.",
+    "helpPrivacy": "Everything renders locally in your browser with zero watermarks and zero uploads. Text and style preferences are saved locally; uploaded photos stay in device memory only.",
+    "helpShortcuts": "Drop images onto the preview, paste with Ctrl+V / ⌘V, press ? for Help, Esc to close dialogs, and Ctrl+S / ⌘S to save the standalone offline HTML."
+  },
+  "ar": {
+    "name": "العربية",
+    "pastTitle": "سجل الإصدارات",
+    "pastCurrent": "الإصدار الحالي",
+    "pastHint": "افتح إصدارًا ثابتًا بإعدادات مستقلة في علامة تبويب جديدة أو نزّل ملف HTML. لن يتغير الإصدار الحالي.",
+    "openPast": "فتح",
+    "savePast": "تنزيل",
+    "pastAll": "عرض كل الإصدارات",
+    "pastLoading": "جارٍ التحميل…",
+    "pastEmpty": "لا توجد إصدارات سابقة متاحة.",
+    "pastUnavailable": "تحقق من الاتصال بالإنترنت وافتح سجل الإصدارات مجددًا.",
+    "language": "اللغة",
+    "auto": "تلقائي",
+    "help": "المساعدة",
+    "close": "إغلاق",
+    "installApple": "في Safari اختر مشاركة ← إضافة إلى الشاشة الرئيسية ← إضافة.",
+    "installAndroid": "في Chrome، افتح قائمة ⋮ واختر «تثبيت» أو «إضافة إلى الشاشة الرئيسية»، ثم اتبع التعليمات.",
+    "download": "تنزيل ملف HTML للعمل دون اتصال",
+    "browserUpdates": "يتحقق المتصفح من التحديثات عند كل فتح.",
+    "updates": "لتحديث التطبيق المثبّت، اختر «التحقق من التحديثات وتثبيتها». يسري التحديث عند فتح التطبيق مجددًا.",
+    "downloadHelp": "احفظ الإصدار الحالي كملف HTML للاستخدام دون اتصال. لا يؤدي التنزيل إلى تحديث التطبيق المثبّت. نزّل الملف مجددًا بعد التحديث.",
+    "fixedVersion": "لا يتحدّث ملف HTML تلقائيًا حتى عند الاتصال بالإنترنت. نزّله مرة أخرى للحصول على إصدار أحدث.",
+    "author": "يُشبه نطق TaiOne اسم تايوان. إذا أعجبتك هذه الأدوات الصغيرة، فأتمنى أن تحبّ تايوان أكثر قليلًا أيضًا.",
+    "feedback": "الإبلاغ عن مشكلة / اقتراح / أمنية",
+    "clear": "مسح",
+    "checkUpdate": "التحقق من التحديثات وتثبيتها",
+    "checking": "جارٍ التحقّق…",
+    "latest": "لديك أحدث إصدار.",
+    "updated": "سيُطبَّق التحديث عند فتح التطبيق في المرة القادمة.",
+    "updateFailed": "تعذّر التحديث. تحقّق من الاتصال وحاول مجددًا.",
+    "appName": "Meme & Subtitle",
+    "otherApps": "Explore more apps by TaiOne ↗",
+    "dropHere": "Drop images here",
+    "noWatermark": "No watermark",
+    "sampleBadge": "Sample",
+    "customBadge": "Your photos",
+    "exportPng": "Export PNG",
+    "exportJpg": "Export JPG",
+    "copyImage": "Copy",
+    "shareBtn": "Share",
+    "modeStitch": "Subtitle Stitch",
+    "modeMeme": "Classic Meme",
+    "addImages": "Add images",
+    "replacePhoto": "Replace photo",
+    "pasteImage": "Paste",
+    "loadSample": "Sample",
+    "framesHeading": "Frames",
+    "stitchHint": "Frame 1 stays full; later frames crop to the subtitle band. Leave text empty to keep original movie subtitles.",
+    "bandHeight": "Subtitle band height",
+    "frameGap": "Divider gap",
+    "memeHeading": "Captions",
+    "topText": "Top text",
+    "bottomText": "Bottom text",
+    "topPlaceholder": "Top caption",
+    "bottomPlaceholder": "Bottom caption",
+    "layoutLabel": "Layout",
+    "layoutOverlay": "Overlay",
+    "layoutWhite": "White bar",
+    "layoutBlack": "Black bar",
+    "aspectLabel": "Aspect",
+    "aspectOriginal": "Original",
+    "styleHeading": "Align font & outline",
+    "presetCinema": "Cinema",
+    "presetImpact": "Impact",
+    "presetClean": "Clean",
+    "presetBox": "Caption box",
+    "fontLabel": "Font",
+    "fontSans": "Sans",
+    "fontImpact": "Impact",
+    "fontSerif": "Serif",
+    "fontMono": "Mono",
+    "alignLabel": "Align",
+    "alignCenter": "Center",
+    "alignLeft": "Left",
+    "alignRight": "Right",
+    "sizeLabel": "Size",
+    "strokeLabel": "Outline",
+    "offsetLabel": "Margin",
+    "widthLabel": "Export width",
+    "textColor": "Text",
+    "outlineColor": "Outline",
+    "uppercaseLabel": "CAPS",
+    "formatLabel": "Format",
+    "clearText": "Clear text",
+    "resetSettings": "Reset settings",
+    "undo": "Undo",
+    "fullLabel": "Full",
+    "cropLabel": "Crop",
+    "cropOffsetLabel": "Band Y",
+    "subtitlePlaceholder": "Subtitle text (optional)",
+    "moveUp": "Move frame up",
+    "moveDown": "Move frame down",
+    "removeFrame": "Remove frame",
+    "exportedOk": "Exported without watermark",
+    "copiedOk": "Image copied to clipboard",
+    "copiedLinkOk": "Caption and link copied",
+    "copyUnsupported": "Image copy is unavailable here. Use Export instead.",
+    "shareUnsupported": "Sharing is unavailable here. Image exported or link copied.",
+    "pasteHint": "Press Ctrl+V (⌘V) to paste an image.",
+    "pasteEmpty": "No image found in clipboard.",
+    "maxFramesReached": "Up to 12 frames are supported to keep mobile browsers stable.",
+    "invalidImage": "Could not read that image file.",
+    "addedImages": "Added {n} image(s)",
+    "replacedImage": "Photo updated",
+    "frameRemoved": "Frame removed",
+    "sampleLoaded": "Sample scenes restored",
+    "textCleared": "Text cleared",
+    "settingsReset": "Settings reset to defaults",
+    "memoryScaled": "Output scaled to {w} × {h} px to stay within mobile browser memory limits.",
+    "loadError": "Something went wrong. Tap Reset settings in Help if needed.",
+    "helpIntro": "Stitch movie screenshots with stacked subtitle bands, or make classic top/bottom memes. One click aligns font, size, color and outline across every line.",
+    "helpPrivacy": "Everything renders locally in your browser with zero watermarks and zero uploads. Text and style preferences are saved locally; uploaded photos stay in device memory only.",
+    "helpShortcuts": "Drop images onto the preview, paste with Ctrl+V / ⌘V, press ? for Help, Esc to close dialogs, and Ctrl+S / ⌘S to save the standalone offline HTML."
+  },
+  "hi": {
+    "name": "हिन्दी",
+    "pastTitle": "संस्करण इतिहास",
+    "pastCurrent": "मौजूदा संस्करण",
+    "pastHint": "अलग सेटिंग वाला पुराना संस्करण नए टैब में खोलें या HTML फ़ाइल डाउनलोड करें। यह अपने आप अपडेट नहीं होगा और मौजूदा संस्करण नहीं बदलेगा।",
+    "openPast": "खोलें",
+    "savePast": "डाउनलोड करें",
+    "pastAll": "सभी संस्करण दिखाएँ",
+    "pastLoading": "लोड हो रहा है…",
+    "pastEmpty": "कोई पुराना संस्करण उपलब्ध नहीं है।",
+    "pastUnavailable": "इंटरनेट कनेक्शन जाँचें और इतिहास फिर से खोलें।",
+    "language": "भाषा",
+    "auto": "स्वचालित",
+    "help": "सहायता",
+    "close": "बंद करें",
+    "installApple": "Safari में शेयर करें → होम स्क्रीन पर जोड़ें → जोड़ें पर टैप करें।",
+    "installAndroid": "Chrome में ⋮ मेन्यू खोलें, इंस्टॉल करें या होम स्क्रीन पर जोड़ें चुनें और निर्देशों का पालन करें।",
+    "download": "ऑफ़लाइन इस्तेमाल के लिए HTML डाउनलोड करें",
+    "browserUpdates": "ब्राउज़र हर बार खोलने पर अपडेट जाँचता है।",
+    "updates": "इंस्टॉल किए गए ऐप को अपडेट करने के लिए “अपडेट देखें और इंस्टॉल करें” चुनें। अगली बार खोलने पर नया संस्करण चलेगा।",
+    "downloadHelp": "मौजूदा संस्करण को ऑफ़लाइन HTML फ़ाइल में सहेजें। डाउनलोड से इंस्टॉल किया गया ऐप अपडेट नहीं होगा। अपडेट के बाद फ़ाइल फिर डाउनलोड करें।",
+    "fixedVersion": "इंटरनेट से जुड़े होने पर भी HTML फ़ाइल अपने आप अपडेट नहीं होती। नए संस्करण के लिए इसे दोबारा डाउनलोड करें।",
+    "author": "TaiOne सुनने में ताइवान जैसा लगता है। उम्मीद है कि अगर आपको ये छोटे-छोटे टूल पसंद आएँ, तो ताइवान भी थोड़ा और प्यारा लगेगा।",
+    "feedback": "समस्या रिपोर्ट / सुझाव / नए ऐप का अनुरोध",
+    "clear": "रीसेट",
+    "checkUpdate": "अपडेट देखें और इंस्टॉल करें",
+    "checking": "जाँच जारी है…",
+    "latest": "आपके पास नवीनतम संस्करण है।",
+    "updated": "अगली बार ऐप खोलने पर नया संस्करण लागू होगा।",
+    "updateFailed": "अपडेट नहीं हुआ। कनेक्शन जाँचकर फिर प्रयास करें।",
+    "appName": "Meme & Subtitle",
+    "otherApps": "Explore more apps by TaiOne ↗",
+    "dropHere": "Drop images here",
+    "noWatermark": "No watermark",
+    "sampleBadge": "Sample",
+    "customBadge": "Your photos",
+    "exportPng": "Export PNG",
+    "exportJpg": "Export JPG",
+    "copyImage": "Copy",
+    "shareBtn": "Share",
+    "modeStitch": "Subtitle Stitch",
+    "modeMeme": "Classic Meme",
+    "addImages": "Add images",
+    "replacePhoto": "Replace photo",
+    "pasteImage": "Paste",
+    "loadSample": "Sample",
+    "framesHeading": "Frames",
+    "stitchHint": "Frame 1 stays full; later frames crop to the subtitle band. Leave text empty to keep original movie subtitles.",
+    "bandHeight": "Subtitle band height",
+    "frameGap": "Divider gap",
+    "memeHeading": "Captions",
+    "topText": "Top text",
+    "bottomText": "Bottom text",
+    "topPlaceholder": "Top caption",
+    "bottomPlaceholder": "Bottom caption",
+    "layoutLabel": "Layout",
+    "layoutOverlay": "Overlay",
+    "layoutWhite": "White bar",
+    "layoutBlack": "Black bar",
+    "aspectLabel": "Aspect",
+    "aspectOriginal": "Original",
+    "styleHeading": "Align font & outline",
+    "presetCinema": "Cinema",
+    "presetImpact": "Impact",
+    "presetClean": "Clean",
+    "presetBox": "Caption box",
+    "fontLabel": "Font",
+    "fontSans": "Sans",
+    "fontImpact": "Impact",
+    "fontSerif": "Serif",
+    "fontMono": "Mono",
+    "alignLabel": "Align",
+    "alignCenter": "Center",
+    "alignLeft": "Left",
+    "alignRight": "Right",
+    "sizeLabel": "Size",
+    "strokeLabel": "Outline",
+    "offsetLabel": "Margin",
+    "widthLabel": "Export width",
+    "textColor": "Text",
+    "outlineColor": "Outline",
+    "uppercaseLabel": "CAPS",
+    "formatLabel": "Format",
+    "clearText": "Clear text",
+    "resetSettings": "Reset settings",
+    "undo": "Undo",
+    "fullLabel": "Full",
+    "cropLabel": "Crop",
+    "cropOffsetLabel": "Band Y",
+    "subtitlePlaceholder": "Subtitle text (optional)",
+    "moveUp": "Move frame up",
+    "moveDown": "Move frame down",
+    "removeFrame": "Remove frame",
+    "exportedOk": "Exported without watermark",
+    "copiedOk": "Image copied to clipboard",
+    "copiedLinkOk": "Caption and link copied",
+    "copyUnsupported": "Image copy is unavailable here. Use Export instead.",
+    "shareUnsupported": "Sharing is unavailable here. Image exported or link copied.",
+    "pasteHint": "Press Ctrl+V (⌘V) to paste an image.",
+    "pasteEmpty": "No image found in clipboard.",
+    "maxFramesReached": "Up to 12 frames are supported to keep mobile browsers stable.",
+    "invalidImage": "Could not read that image file.",
+    "addedImages": "Added {n} image(s)",
+    "replacedImage": "Photo updated",
+    "frameRemoved": "Frame removed",
+    "sampleLoaded": "Sample scenes restored",
+    "textCleared": "Text cleared",
+    "settingsReset": "Settings reset to defaults",
+    "memoryScaled": "Output scaled to {w} × {h} px to stay within mobile browser memory limits.",
+    "loadError": "Something went wrong. Tap Reset settings in Help if needed.",
+    "helpIntro": "Stitch movie screenshots with stacked subtitle bands, or make classic top/bottom memes. One click aligns font, size, color and outline across every line.",
+    "helpPrivacy": "Everything renders locally in your browser with zero watermarks and zero uploads. Text and style preferences are saved locally; uploaded photos stay in device memory only.",
+    "helpShortcuts": "Drop images onto the preview, paste with Ctrl+V / ⌘V, press ? for Help, Esc to close dialogs, and Ctrl+S / ⌘S to save the standalone offline HTML."
+  },
+  "bn": {
+    "name": "বাংলা",
+    "pastTitle": "সংস্করণের ইতিহাস",
+    "pastCurrent": "বর্তমান সংস্করণ",
+    "pastHint": "আলাদা সেটিংসসহ পুরোনো সংস্করণ নতুন ট্যাবে খুলুন বা HTML ফাইল ডাউনলোড করুন। এটি নিজে থেকে আপডেট হবে না এবং বর্তমান সংস্করণ বদলাবে না।",
+    "openPast": "খুলুন",
+    "savePast": "ডাউনলোড",
+    "pastAll": "সব সংস্করণ দেখুন",
+    "pastLoading": "লোড হচ্ছে…",
+    "pastEmpty": "কোনো পুরোনো সংস্করণ নেই।",
+    "pastUnavailable": "ইন্টারনেট সংযোগ দেখে আবার ইতিহাস খুলুন।",
+    "language": "ভাষা",
+    "auto": "স্বয়ংক্রিয়",
+    "help": "সহায়তা",
+    "close": "বন্ধ করুন",
+    "installApple": "Safari-তে শেয়ার → হোম স্ক্রিনে যোগ করুন → যোগ করুন চাপুন।",
+    "installAndroid": "Chrome-এ ⋮ মেনু খুলুন, ইনস্টল করুন বা হোম স্ক্রিনে যোগ করুন বেছে নিন এবং নির্দেশনা অনুসরণ করুন।",
+    "download": "অফলাইনে ব্যবহারের জন্য HTML ডাউনলোড করুন",
+    "browserUpdates": "ব্রাউজার প্রতিবার খোলার সময় আপডেট খোঁজে।",
+    "updates": "ইনস্টল করা অ্যাপ আপডেট করতে “আপডেট খুঁজুন ও ইনস্টল করুন” বেছে নিন। পরের বার খুললে নতুন সংস্করণ চালু হবে।",
+    "downloadHelp": "বর্তমান সংস্করণ অফলাইন HTML ফাইল হিসেবে রাখুন। ডাউনলোড করলে ইনস্টল করা অ্যাপ আপডেট হয় না। আপডেটের পর আবার ডাউনলোড করুন।",
+    "fixedVersion": "ইন্টারনেট সংযোগ থাকলেও HTML ফাইল নিজে থেকে আপডেট হয় না। নতুন সংস্করণের জন্য আবার ডাউনলোড করুন।",
+    "author": "TaiOne নামটি শুনতে তাইওয়ানের মতো। আশা করি এই ছোট ছোট টুলগুলো আপনার ভালো লাগলে তাইওয়ানকেও আরেকটু বেশি ভালো লাগবে।",
+    "feedback": "সমস্যা জানান / পরামর্শ / নতুন অ্যাপের অনুরোধ",
+    "clear": "মুছুন",
+    "checkUpdate": "আপডেট খুঁজুন ও ইনস্টল করুন",
+    "checking": "যাচাই চলছে…",
+    "latest": "আপনার কাছে সর্বশেষ সংস্করণ আছে।",
+    "updated": "পরের বার অ্যাপ খুললে নতুন সংস্করণ চালু হবে।",
+    "updateFailed": "আপডেট হয়নি। সংযোগ দেখে আবার চেষ্টা করুন।",
+    "appName": "Meme & Subtitle",
+    "otherApps": "Explore more apps by TaiOne ↗",
+    "dropHere": "Drop images here",
+    "noWatermark": "No watermark",
+    "sampleBadge": "Sample",
+    "customBadge": "Your photos",
+    "exportPng": "Export PNG",
+    "exportJpg": "Export JPG",
+    "copyImage": "Copy",
+    "shareBtn": "Share",
+    "modeStitch": "Subtitle Stitch",
+    "modeMeme": "Classic Meme",
+    "addImages": "Add images",
+    "replacePhoto": "Replace photo",
+    "pasteImage": "Paste",
+    "loadSample": "Sample",
+    "framesHeading": "Frames",
+    "stitchHint": "Frame 1 stays full; later frames crop to the subtitle band. Leave text empty to keep original movie subtitles.",
+    "bandHeight": "Subtitle band height",
+    "frameGap": "Divider gap",
+    "memeHeading": "Captions",
+    "topText": "Top text",
+    "bottomText": "Bottom text",
+    "topPlaceholder": "Top caption",
+    "bottomPlaceholder": "Bottom caption",
+    "layoutLabel": "Layout",
+    "layoutOverlay": "Overlay",
+    "layoutWhite": "White bar",
+    "layoutBlack": "Black bar",
+    "aspectLabel": "Aspect",
+    "aspectOriginal": "Original",
+    "styleHeading": "Align font & outline",
+    "presetCinema": "Cinema",
+    "presetImpact": "Impact",
+    "presetClean": "Clean",
+    "presetBox": "Caption box",
+    "fontLabel": "Font",
+    "fontSans": "Sans",
+    "fontImpact": "Impact",
+    "fontSerif": "Serif",
+    "fontMono": "Mono",
+    "alignLabel": "Align",
+    "alignCenter": "Center",
+    "alignLeft": "Left",
+    "alignRight": "Right",
+    "sizeLabel": "Size",
+    "strokeLabel": "Outline",
+    "offsetLabel": "Margin",
+    "widthLabel": "Export width",
+    "textColor": "Text",
+    "outlineColor": "Outline",
+    "uppercaseLabel": "CAPS",
+    "formatLabel": "Format",
+    "clearText": "Clear text",
+    "resetSettings": "Reset settings",
+    "undo": "Undo",
+    "fullLabel": "Full",
+    "cropLabel": "Crop",
+    "cropOffsetLabel": "Band Y",
+    "subtitlePlaceholder": "Subtitle text (optional)",
+    "moveUp": "Move frame up",
+    "moveDown": "Move frame down",
+    "removeFrame": "Remove frame",
+    "exportedOk": "Exported without watermark",
+    "copiedOk": "Image copied to clipboard",
+    "copiedLinkOk": "Caption and link copied",
+    "copyUnsupported": "Image copy is unavailable here. Use Export instead.",
+    "shareUnsupported": "Sharing is unavailable here. Image exported or link copied.",
+    "pasteHint": "Press Ctrl+V (⌘V) to paste an image.",
+    "pasteEmpty": "No image found in clipboard.",
+    "maxFramesReached": "Up to 12 frames are supported to keep mobile browsers stable.",
+    "invalidImage": "Could not read that image file.",
+    "addedImages": "Added {n} image(s)",
+    "replacedImage": "Photo updated",
+    "frameRemoved": "Frame removed",
+    "sampleLoaded": "Sample scenes restored",
+    "textCleared": "Text cleared",
+    "settingsReset": "Settings reset to defaults",
+    "memoryScaled": "Output scaled to {w} × {h} px to stay within mobile browser memory limits.",
+    "loadError": "Something went wrong. Tap Reset settings in Help if needed.",
+    "helpIntro": "Stitch movie screenshots with stacked subtitle bands, or make classic top/bottom memes. One click aligns font, size, color and outline across every line.",
+    "helpPrivacy": "Everything renders locally in your browser with zero watermarks and zero uploads. Text and style preferences are saved locally; uploaded photos stay in device memory only.",
+    "helpShortcuts": "Drop images onto the preview, paste with Ctrl+V / ⌘V, press ? for Help, Esc to close dialogs, and Ctrl+S / ⌘S to save the standalone offline HTML."
+  },
+  "id": {
+    "name": "Bahasa Indonesia",
+    "pastTitle": "Riwayat versi",
+    "pastCurrent": "Versi saat ini",
+    "pastHint": "Buka versi tetap di tab baru dengan pengaturan terpisah atau unduh file HTML. Versi saat ini tidak berubah.",
+    "openPast": "Buka",
+    "savePast": "Unduh",
+    "pastAll": "Tampilkan semua versi",
+    "pastLoading": "Memuat…",
+    "pastEmpty": "Belum ada versi sebelumnya.",
+    "pastUnavailable": "Periksa koneksi internet dan buka kembali riwayat versi.",
+    "language": "Bahasa",
+    "auto": "Otomatis",
+    "help": "Bantuan",
+    "close": "Tutup",
+    "installApple": "Di Safari, ketuk Bagikan → Tambah ke Layar Utama → Tambah.",
+    "installAndroid": "Di Chrome, buka menu ⋮, pilih Instal atau Tambahkan ke layar utama, lalu ikuti petunjuknya.",
+    "download": "Unduh HTML untuk penggunaan offline",
+    "browserUpdates": "Browser memeriksa pembaruan setiap kali dibuka.",
+    "updates": "Untuk memperbarui aplikasi terinstal, pilih “Periksa dan instal pembaruan”. Versi baru berlaku saat aplikasi dibuka kembali.",
+    "downloadHelp": "Simpan versi saat ini sebagai HTML luring. Unduhan tidak memperbarui aplikasi terinstal. Unduh kembali setelah memperbarui aplikasi.",
+    "fixedVersion": "File HTML tidak diperbarui otomatis meskipun terhubung ke internet. Unduh lagi untuk mendapatkan versi yang lebih baru.",
+    "author": "TaiOne terdengar seperti Taiwan. Jika Anda menyukai alat-alat kecil ini, semoga Anda juga makin menyukai Taiwan.",
+    "feedback": "Laporkan masalah / saran / ide aplikasi",
+    "clear": "Hapus",
+    "checkUpdate": "Periksa dan instal pembaruan",
+    "checking": "Memeriksa…",
+    "latest": "Versi sudah terbaru.",
+    "updated": "Pembaruan akan diterapkan saat aplikasi dibuka kembali.",
+    "updateFailed": "Pembaruan gagal. Periksa koneksi dan coba lagi.",
+    "appName": "Meme & Subtitle",
+    "otherApps": "Explore more apps by TaiOne ↗",
+    "dropHere": "Drop images here",
+    "noWatermark": "No watermark",
+    "sampleBadge": "Sample",
+    "customBadge": "Your photos",
+    "exportPng": "Export PNG",
+    "exportJpg": "Export JPG",
+    "copyImage": "Copy",
+    "shareBtn": "Share",
+    "modeStitch": "Subtitle Stitch",
+    "modeMeme": "Classic Meme",
+    "addImages": "Add images",
+    "replacePhoto": "Replace photo",
+    "pasteImage": "Paste",
+    "loadSample": "Sample",
+    "framesHeading": "Frames",
+    "stitchHint": "Frame 1 stays full; later frames crop to the subtitle band. Leave text empty to keep original movie subtitles.",
+    "bandHeight": "Subtitle band height",
+    "frameGap": "Divider gap",
+    "memeHeading": "Captions",
+    "topText": "Top text",
+    "bottomText": "Bottom text",
+    "topPlaceholder": "Top caption",
+    "bottomPlaceholder": "Bottom caption",
+    "layoutLabel": "Layout",
+    "layoutOverlay": "Overlay",
+    "layoutWhite": "White bar",
+    "layoutBlack": "Black bar",
+    "aspectLabel": "Aspect",
+    "aspectOriginal": "Original",
+    "styleHeading": "Align font & outline",
+    "presetCinema": "Cinema",
+    "presetImpact": "Impact",
+    "presetClean": "Clean",
+    "presetBox": "Caption box",
+    "fontLabel": "Font",
+    "fontSans": "Sans",
+    "fontImpact": "Impact",
+    "fontSerif": "Serif",
+    "fontMono": "Mono",
+    "alignLabel": "Align",
+    "alignCenter": "Center",
+    "alignLeft": "Left",
+    "alignRight": "Right",
+    "sizeLabel": "Size",
+    "strokeLabel": "Outline",
+    "offsetLabel": "Margin",
+    "widthLabel": "Export width",
+    "textColor": "Text",
+    "outlineColor": "Outline",
+    "uppercaseLabel": "CAPS",
+    "formatLabel": "Format",
+    "clearText": "Clear text",
+    "resetSettings": "Reset settings",
+    "undo": "Undo",
+    "fullLabel": "Full",
+    "cropLabel": "Crop",
+    "cropOffsetLabel": "Band Y",
+    "subtitlePlaceholder": "Subtitle text (optional)",
+    "moveUp": "Move frame up",
+    "moveDown": "Move frame down",
+    "removeFrame": "Remove frame",
+    "exportedOk": "Exported without watermark",
+    "copiedOk": "Image copied to clipboard",
+    "copiedLinkOk": "Caption and link copied",
+    "copyUnsupported": "Image copy is unavailable here. Use Export instead.",
+    "shareUnsupported": "Sharing is unavailable here. Image exported or link copied.",
+    "pasteHint": "Press Ctrl+V (⌘V) to paste an image.",
+    "pasteEmpty": "No image found in clipboard.",
+    "maxFramesReached": "Up to 12 frames are supported to keep mobile browsers stable.",
+    "invalidImage": "Could not read that image file.",
+    "addedImages": "Added {n} image(s)",
+    "replacedImage": "Photo updated",
+    "frameRemoved": "Frame removed",
+    "sampleLoaded": "Sample scenes restored",
+    "textCleared": "Text cleared",
+    "settingsReset": "Settings reset to defaults",
+    "memoryScaled": "Output scaled to {w} × {h} px to stay within mobile browser memory limits.",
+    "loadError": "Something went wrong. Tap Reset settings in Help if needed.",
+    "helpIntro": "Stitch movie screenshots with stacked subtitle bands, or make classic top/bottom memes. One click aligns font, size, color and outline across every line.",
+    "helpPrivacy": "Everything renders locally in your browser with zero watermarks and zero uploads. Text and style preferences are saved locally; uploaded photos stay in device memory only.",
+    "helpShortcuts": "Drop images onto the preview, paste with Ctrl+V / ⌘V, press ? for Help, Esc to close dialogs, and Ctrl+S / ⌘S to save the standalone offline HTML."
+  },
+  "vi": {
+    "name": "Tiếng Việt",
+    "pastTitle": "Lịch sử phiên bản",
+    "pastCurrent": "Phiên bản hiện tại",
+    "pastHint": "Mở phiên bản cố định trong thẻ mới với cài đặt riêng hoặc tải tệp HTML. Phiên bản hiện tại không thay đổi.",
+    "openPast": "Mở",
+    "savePast": "Tải xuống",
+    "pastAll": "Hiện tất cả phiên bản",
+    "pastLoading": "Đang tải…",
+    "pastEmpty": "Chưa có phiên bản cũ.",
+    "pastUnavailable": "Kiểm tra kết nối rồi mở lại lịch sử phiên bản.",
+    "language": "Ngôn ngữ",
+    "auto": "Tự động",
+    "help": "Hướng dẫn",
+    "close": "Đóng",
+    "installApple": "Trong Safari, chạm Chia sẻ → Thêm vào MH chính → Thêm.",
+    "installAndroid": "Trong Chrome, mở trình đơn ⋮, chọn Cài đặt hoặc Thêm vào màn hình chính rồi làm theo hướng dẫn.",
+    "download": "Tải tệp HTML dùng ngoại tuyến",
+    "browserUpdates": "Trình duyệt kiểm tra cập nhật mỗi khi mở.",
+    "updates": "Để cập nhật ứng dụng đã cài, chọn “Kiểm tra và cài đặt bản cập nhật”. Phiên bản mới có hiệu lực vào lần mở tiếp theo.",
+    "downloadHelp": "Lưu phiên bản hiện tại dưới dạng HTML ngoại tuyến. Việc tải xuống không cập nhật ứng dụng đã cài. Hãy tải lại tệp sau khi cập nhật.",
+    "fixedVersion": "Tệp HTML không tự cập nhật ngay cả khi có mạng. Hãy tải lại để dùng phiên bản mới hơn.",
+    "author": "TaiOne nghe gần giống Taiwan, tên tiếng Anh của Đài Loan. Nếu bạn thích những công cụ nhỏ này, hy vọng bạn cũng sẽ yêu Đài Loan thêm một chút.",
+    "feedback": "Báo lỗi / góp ý / đề xuất ứng dụng",
+    "clear": "Xóa",
+    "checkUpdate": "Kiểm tra và cài đặt bản cập nhật",
+    "checking": "Đang kiểm tra…",
+    "latest": "Bạn đang dùng phiên bản mới nhất.",
+    "updated": "Bản cập nhật sẽ có hiệu lực khi mở ứng dụng lần tới.",
+    "updateFailed": "Không thể cập nhật. Hãy kiểm tra kết nối và thử lại.",
+    "appName": "Meme & Subtitle",
+    "otherApps": "Explore more apps by TaiOne ↗",
+    "dropHere": "Drop images here",
+    "noWatermark": "No watermark",
+    "sampleBadge": "Sample",
+    "customBadge": "Your photos",
+    "exportPng": "Export PNG",
+    "exportJpg": "Export JPG",
+    "copyImage": "Copy",
+    "shareBtn": "Share",
+    "modeStitch": "Subtitle Stitch",
+    "modeMeme": "Classic Meme",
+    "addImages": "Add images",
+    "replacePhoto": "Replace photo",
+    "pasteImage": "Paste",
+    "loadSample": "Sample",
+    "framesHeading": "Frames",
+    "stitchHint": "Frame 1 stays full; later frames crop to the subtitle band. Leave text empty to keep original movie subtitles.",
+    "bandHeight": "Subtitle band height",
+    "frameGap": "Divider gap",
+    "memeHeading": "Captions",
+    "topText": "Top text",
+    "bottomText": "Bottom text",
+    "topPlaceholder": "Top caption",
+    "bottomPlaceholder": "Bottom caption",
+    "layoutLabel": "Layout",
+    "layoutOverlay": "Overlay",
+    "layoutWhite": "White bar",
+    "layoutBlack": "Black bar",
+    "aspectLabel": "Aspect",
+    "aspectOriginal": "Original",
+    "styleHeading": "Align font & outline",
+    "presetCinema": "Cinema",
+    "presetImpact": "Impact",
+    "presetClean": "Clean",
+    "presetBox": "Caption box",
+    "fontLabel": "Font",
+    "fontSans": "Sans",
+    "fontImpact": "Impact",
+    "fontSerif": "Serif",
+    "fontMono": "Mono",
+    "alignLabel": "Align",
+    "alignCenter": "Center",
+    "alignLeft": "Left",
+    "alignRight": "Right",
+    "sizeLabel": "Size",
+    "strokeLabel": "Outline",
+    "offsetLabel": "Margin",
+    "widthLabel": "Export width",
+    "textColor": "Text",
+    "outlineColor": "Outline",
+    "uppercaseLabel": "CAPS",
+    "formatLabel": "Format",
+    "clearText": "Clear text",
+    "resetSettings": "Reset settings",
+    "undo": "Undo",
+    "fullLabel": "Full",
+    "cropLabel": "Crop",
+    "cropOffsetLabel": "Band Y",
+    "subtitlePlaceholder": "Subtitle text (optional)",
+    "moveUp": "Move frame up",
+    "moveDown": "Move frame down",
+    "removeFrame": "Remove frame",
+    "exportedOk": "Exported without watermark",
+    "copiedOk": "Image copied to clipboard",
+    "copiedLinkOk": "Caption and link copied",
+    "copyUnsupported": "Image copy is unavailable here. Use Export instead.",
+    "shareUnsupported": "Sharing is unavailable here. Image exported or link copied.",
+    "pasteHint": "Press Ctrl+V (⌘V) to paste an image.",
+    "pasteEmpty": "No image found in clipboard.",
+    "maxFramesReached": "Up to 12 frames are supported to keep mobile browsers stable.",
+    "invalidImage": "Could not read that image file.",
+    "addedImages": "Added {n} image(s)",
+    "replacedImage": "Photo updated",
+    "frameRemoved": "Frame removed",
+    "sampleLoaded": "Sample scenes restored",
+    "textCleared": "Text cleared",
+    "settingsReset": "Settings reset to defaults",
+    "memoryScaled": "Output scaled to {w} × {h} px to stay within mobile browser memory limits.",
+    "loadError": "Something went wrong. Tap Reset settings in Help if needed.",
+    "helpIntro": "Stitch movie screenshots with stacked subtitle bands, or make classic top/bottom memes. One click aligns font, size, color and outline across every line.",
+    "helpPrivacy": "Everything renders locally in your browser with zero watermarks and zero uploads. Text and style preferences are saved locally; uploaded photos stay in device memory only.",
+    "helpShortcuts": "Drop images onto the preview, paste with Ctrl+V / ⌘V, press ? for Help, Esc to close dialogs, and Ctrl+S / ⌘S to save the standalone offline HTML."
+  },
+  "th": {
+    "name": "ไทย",
+    "pastTitle": "ประวัติเวอร์ชัน",
+    "pastCurrent": "เวอร์ชันปัจจุบัน",
+    "pastHint": "เปิดเวอร์ชันเก่าที่ไม่อัปเดตอัตโนมัติในแท็บใหม่โดยแยกการตั้งค่า หรือดาวน์โหลดไฟล์ HTML เวอร์ชันปัจจุบันจะไม่เปลี่ยนแปลง",
+    "openPast": "เปิด",
+    "savePast": "ดาวน์โหลด",
+    "pastAll": "แสดงทุกเวอร์ชัน",
+    "pastLoading": "กำลังโหลด…",
+    "pastEmpty": "ไม่มีเวอร์ชันเก่าให้ใช้",
+    "pastUnavailable": "ตรวจสอบการเชื่อมต่อแล้วเปิดประวัติเวอร์ชันอีกครั้ง",
+    "language": "ภาษา",
+    "auto": "อัตโนมัติ",
+    "help": "วิธีใช้",
+    "close": "ปิด",
+    "installApple": "ใน Safari แตะแชร์ → เพิ่มไปยังหน้าจอโฮม → เพิ่ม",
+    "installAndroid": "ใน Chrome ให้เปิดเมนู ⋮ เลือกติดตั้งหรือเพิ่มลงในหน้าจอหลัก แล้วทำตามคำแนะนำ",
+    "download": "ดาวน์โหลด HTML สำหรับใช้ออฟไลน์",
+    "browserUpdates": "เบราว์เซอร์จะตรวจสอบการอัปเดตทุกครั้งที่เปิด",
+    "updates": "หากต้องการอัปเดตแอปที่ติดตั้ง ให้เลือก “ตรวจสอบและติดตั้งการอัปเดต” เวอร์ชันใหม่จะมีผลเมื่อเปิดครั้งถัดไป",
+    "downloadHelp": "บันทึกเวอร์ชันปัจจุบันเป็นไฟล์ HTML ออฟไลน์ การดาวน์โหลดจะไม่อัปเดตแอปที่ติดตั้ง โปรดดาวน์โหลดไฟล์อีกครั้งหลังอัปเดต",
+    "fixedVersion": "ไฟล์ HTML จะไม่อัปเดตอัตโนมัติแม้จะเชื่อมต่ออินเทอร์เน็ต หากต้องการเวอร์ชันใหม่ ให้ดาวน์โหลดอีกครั้ง",
+    "author": "TaiOne ออกเสียงคล้ายกับคำว่าไต้หวัน ถ้าคุณชอบเครื่องมือเล็ก ๆ เหล่านี้ ก็หวังว่าคุณจะชอบไต้หวันมากขึ้นอีกนิดด้วย",
+    "feedback": "แจ้งปัญหา / ข้อเสนอแนะ / ขอแอปใหม่",
+    "clear": "ล้าง",
+    "checkUpdate": "ตรวจสอบและติดตั้งการอัปเดต",
+    "checking": "กำลังตรวจสอบ…",
+    "latest": "คุณใช้เวอร์ชันล่าสุดแล้ว",
+    "updated": "เวอร์ชันใหม่จะมีผลเมื่อเปิดแอปครั้งถัดไป",
+    "updateFailed": "อัปเดตไม่สำเร็จ โปรดตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง",
+    "appName": "Meme & Subtitle",
+    "otherApps": "Explore more apps by TaiOne ↗",
+    "dropHere": "Drop images here",
+    "noWatermark": "No watermark",
+    "sampleBadge": "Sample",
+    "customBadge": "Your photos",
+    "exportPng": "Export PNG",
+    "exportJpg": "Export JPG",
+    "copyImage": "Copy",
+    "shareBtn": "Share",
+    "modeStitch": "Subtitle Stitch",
+    "modeMeme": "Classic Meme",
+    "addImages": "Add images",
+    "replacePhoto": "Replace photo",
+    "pasteImage": "Paste",
+    "loadSample": "Sample",
+    "framesHeading": "Frames",
+    "stitchHint": "Frame 1 stays full; later frames crop to the subtitle band. Leave text empty to keep original movie subtitles.",
+    "bandHeight": "Subtitle band height",
+    "frameGap": "Divider gap",
+    "memeHeading": "Captions",
+    "topText": "Top text",
+    "bottomText": "Bottom text",
+    "topPlaceholder": "Top caption",
+    "bottomPlaceholder": "Bottom caption",
+    "layoutLabel": "Layout",
+    "layoutOverlay": "Overlay",
+    "layoutWhite": "White bar",
+    "layoutBlack": "Black bar",
+    "aspectLabel": "Aspect",
+    "aspectOriginal": "Original",
+    "styleHeading": "Align font & outline",
+    "presetCinema": "Cinema",
+    "presetImpact": "Impact",
+    "presetClean": "Clean",
+    "presetBox": "Caption box",
+    "fontLabel": "Font",
+    "fontSans": "Sans",
+    "fontImpact": "Impact",
+    "fontSerif": "Serif",
+    "fontMono": "Mono",
+    "alignLabel": "Align",
+    "alignCenter": "Center",
+    "alignLeft": "Left",
+    "alignRight": "Right",
+    "sizeLabel": "Size",
+    "strokeLabel": "Outline",
+    "offsetLabel": "Margin",
+    "widthLabel": "Export width",
+    "textColor": "Text",
+    "outlineColor": "Outline",
+    "uppercaseLabel": "CAPS",
+    "formatLabel": "Format",
+    "clearText": "Clear text",
+    "resetSettings": "Reset settings",
+    "undo": "Undo",
+    "fullLabel": "Full",
+    "cropLabel": "Crop",
+    "cropOffsetLabel": "Band Y",
+    "subtitlePlaceholder": "Subtitle text (optional)",
+    "moveUp": "Move frame up",
+    "moveDown": "Move frame down",
+    "removeFrame": "Remove frame",
+    "exportedOk": "Exported without watermark",
+    "copiedOk": "Image copied to clipboard",
+    "copiedLinkOk": "Caption and link copied",
+    "copyUnsupported": "Image copy is unavailable here. Use Export instead.",
+    "shareUnsupported": "Sharing is unavailable here. Image exported or link copied.",
+    "pasteHint": "Press Ctrl+V (⌘V) to paste an image.",
+    "pasteEmpty": "No image found in clipboard.",
+    "maxFramesReached": "Up to 12 frames are supported to keep mobile browsers stable.",
+    "invalidImage": "Could not read that image file.",
+    "addedImages": "Added {n} image(s)",
+    "replacedImage": "Photo updated",
+    "frameRemoved": "Frame removed",
+    "sampleLoaded": "Sample scenes restored",
+    "textCleared": "Text cleared",
+    "settingsReset": "Settings reset to defaults",
+    "memoryScaled": "Output scaled to {w} × {h} px to stay within mobile browser memory limits.",
+    "loadError": "Something went wrong. Tap Reset settings in Help if needed.",
+    "helpIntro": "Stitch movie screenshots with stacked subtitle bands, or make classic top/bottom memes. One click aligns font, size, color and outline across every line.",
+    "helpPrivacy": "Everything renders locally in your browser with zero watermarks and zero uploads. Text and style preferences are saved locally; uploaded photos stay in device memory only.",
+    "helpShortcuts": "Drop images onto the preview, paste with Ctrl+V / ⌘V, press ? for Help, Esc to close dialogs, and Ctrl+S / ⌘S to save the standalone offline HTML."
+  }
+};
+
+function matchLanguage(tag) {
+  if (!tag) return;
+  const [base, ...parts] = tag.toLowerCase().replaceAll('_', '-').split('-');
+  if (base === 'zh') {
+    if (parts.includes('hant')) return 'zh-TW';
+    if (parts.includes('hans')) return 'zh-CN';
+    return parts.some(part => ['tw', 'hk', 'mo'].includes(part)) ? 'zh-TW' : 'zh-CN';
+  }
+  if (Object.hasOwn(messages, base)) return base;
+}
+
+function detectLanguage(preferences, language) {
+  const primary = preferences?.[0] || language;
+  return matchLanguage(primary) || 'en';
+}
+
+if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, detectLanguage };
+</script>
+<script>
+'use strict';
+
+// Note: Avoid browser storage keyword outside getItem/setItem/removeItem so archive isolation stays exact.
+const STORAGE_KEY = 'meme-caption:state';
+const LANG_KEY = 'meme-caption:lang';
+const SCHEMA_VERSION = 1;
+const MAX_FRAMES = 12;
+const MAX_IMAGE_EDGE = 1600;
+const MAX_CANVAS_PIXELS = 12000000; // Safely below iOS Safari ~16.7MP limit
+const SHARE_URL = 'https://peterkuo.github.io/meme-caption/';
+
+const FONT_STACKS = {
+  sans: '700 {size}px system-ui, -apple-system, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", "Segoe UI", sans-serif',
+  impact: '900 {size}px Impact, "Arial Black", "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif',
+  serif: '700 {size}px Georgia, "Noto Serif TC", "PMingLiU", "Times New Roman", serif',
+  mono: '700 {size}px ui-monospace, "SFMono-Regular", Consolas, "Liberation Mono", monospace'
+};
+
+const PRESETS = {
+  cinema: { font: 'sans', fontSize: 44, strokeWidth: 6, textColor: '#f7d36a', strokeColor: '#101211', uppercase: false, boxBg: false },
+  impact: { font: 'impact', fontSize: 58, strokeWidth: 10, textColor: '#ffffff', strokeColor: '#000000', uppercase: true, boxBg: false },
+  clean:  { font: 'sans', fontSize: 42, strokeWidth: 0, textColor: '#ffffff', strokeColor: '#000000', uppercase: false, boxBg: false },
+  box:    { font: 'sans', fontSize: 42, strokeWidth: 0, textColor: '#ffffff', strokeColor: '#000000', uppercase: false, boxBg: true }
+};
+
+const DEFAULT_SAMPLE_TEXT = {
+  en: {
+    stitch: [
+      'Some days only need one good quiet hour.',
+      'Export it clean — no watermark in the corner.',
+      'One click keeps every line sharp and aligned.'
+    ],
+    memeTop: 'MADE A MEME IN 5 SECONDS',
+    memeBottom: 'NO LOGIN. NO WATERMARK.'
+  },
+  'zh-TW': {
+    stitch: [
+      '有些日子，只需要一段安靜的好時光。',
+      '匯出乾乾淨淨，角落不再有水印。',
+      '一鍵對齊字體與黑邊，每句台詞都俐落。'
+    ],
+    memeTop: '五秒做好一張梗圖',
+    memeBottom: '免登入，而且完全沒水印'
+  }
+};
+
+function defaultState() {
+  return {
+    schemaVersion: SCHEMA_VERSION,
+    mode: 'stitch',
+    preset: 'cinema',
+    font: 'sans',
+    align: 'center',
+    fontSize: 44,
+    strokeWidth: 6,
+    marginY: 7,
+    textColor: '#f7d36a',
+    strokeColor: '#101211',
+    uppercase: false,
+    boxBg: false,
+    bandHeight: 22,
+    frameGap: 0,
+    layout: 'overlay',
+    aspect: 'original',
+    exportWidth: 1080,
+    exportFormat: 'png',
+    demoTouched: false,
+    memeTop: DEFAULT_SAMPLE_TEXT.en.memeTop,
+    memeBottom: DEFAULT_SAMPLE_TEXT.en.memeBottom,
+    stitchTexts: DEFAULT_SAMPLE_TEXT.en.stitch.slice()
+  };
+}
+
+function readStoredState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return defaultState();
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== 'object' || parsed.schemaVersion !== SCHEMA_VERSION) {
+      return defaultState();
+    }
+    const base = defaultState();
+    const clamp = (v, min, max, fallback) => {
+      const n = Number(v);
+      return Number.isFinite(n) ? Math.min(max, Math.max(min, n)) : fallback;
+    };
+    return {
+      schemaVersion: SCHEMA_VERSION,
+      mode: parsed.mode === 'meme' ? 'meme' : 'stitch',
+      preset: Object.hasOwn(PRESETS, parsed.preset) ? parsed.preset : base.preset,
+      font: Object.hasOwn(FONT_STACKS, parsed.font) ? parsed.font : base.font,
+      align: ['left', 'center', 'right'].includes(parsed.align) ? parsed.align : base.align,
+      fontSize: clamp(parsed.fontSize, 22, 88, base.fontSize),
+      strokeWidth: clamp(parsed.strokeWidth, 0, 14, base.strokeWidth),
+      marginY: clamp(parsed.marginY, 2, 20, base.marginY),
+      textColor: /^#[0-9a-f]{6}$/i.test(parsed.textColor || '') ? parsed.textColor : base.textColor,
+      strokeColor: /^#[0-9a-f]{6}$/i.test(parsed.strokeColor || '') ? parsed.strokeColor : base.strokeColor,
+      uppercase: Boolean(parsed.uppercase),
+      boxBg: Boolean(parsed.boxBg),
+      bandHeight: clamp(parsed.bandHeight, 12, 45, base.bandHeight),
+      frameGap: clamp(parsed.frameGap, 0, 16, base.frameGap),
+      layout: ['overlay', 'white', 'black'].includes(parsed.layout) ? parsed.layout : base.layout,
+      aspect: ['original', '1:1', '4:5'].includes(parsed.aspect) ? parsed.aspect : base.aspect,
+      exportWidth: [720, 1080, 1440].includes(Number(parsed.exportWidth)) ? Number(parsed.exportWidth) : base.exportWidth,
+      exportFormat: parsed.exportFormat === 'jpeg' ? 'jpeg' : 'png',
+      demoTouched: Boolean(parsed.demoTouched),
+      memeTop: typeof parsed.memeTop === 'string' ? parsed.memeTop.slice(0, 300) : base.memeTop,
+      memeBottom: typeof parsed.memeBottom === 'string' ? parsed.memeBottom.slice(0, 300) : base.memeBottom,
+      stitchTexts: Array.isArray(parsed.stitchTexts)
+        ? parsed.stitchTexts.slice(0, MAX_FRAMES).map(s => typeof s === 'string' ? s.slice(0, 240) : '')
+        : base.stitchTexts
+    };
+  } catch {
+    return defaultState();
+  }
+}
+
+function saveState() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({
+      ...state,
+      stitchTexts: stitchFrames.map(f => f.text)
+    }));
+  } catch { /* Restricted storage or quota full; keep working in memory. */ }
+}
+
+let state = readStoredState();
+let stitchFrames = []; // { id, source (canvas), thumb (dataURL), text, offsetY (0..100), isSample }
+let memeFrame = null;  // { source (canvas), isSample }
+let frameIdSeq = 1;
+let undoSnapshot = null;
+let toastTimer = null;
+let dragCounter = 0;
+
+function hasUserImages() {
+  return stitchFrames.some(f => !f.isSample) || (memeFrame && !memeFrame.isSample);
+}
+
+// ---------- Helpers ----------
+function el(id) { return document.getElementById(id); }
+
+function getLang() {
+  return document.documentElement.lang || 'en';
+}
+
+function t(key, vars) {
+  const dict = messages[getLang()] || messages.en;
+  let s = dict[key] ?? messages.en[key] ?? key;
+  if (vars) {
+    for (const [k, v] of Object.entries(vars)) s = s.replaceAll('{' + k + '}', String(v));
+  }
+  return s;
+}
+
+function samplePack(lang) {
+  return lang === 'zh-TW' ? DEFAULT_SAMPLE_TEXT['zh-TW'] : DEFAULT_SAMPLE_TEXT.en;
+}
+
+// ---------- Procedural Cinematic Sample Scenes ----------
+function paintFilmGrain(ctx, w, h, seed) {
+  ctx.save();
+  let s = seed >>> 0;
+  const rand = () => {
+    s = (s * 1664525 + 1013904223) >>> 0;
+    return s / 4294967296;
+  };
+  ctx.globalAlpha = 0.04;
+  for (let i = 0; i < 420; i++) {
+    const x = rand() * w;
+    const y = rand() * h;
+    const r = 1 + rand() * 2;
+    ctx.fillStyle = rand() > 0.5 ? '#ffffff' : '#000000';
+    ctx.fillRect(x, y, r, r);
+  }
+  const vig = ctx.createRadialGradient(w * 0.5, h * 0.48, w * 0.18, w * 0.5, h * 0.5, w * 0.72);
+  vig.addColorStop(0, 'rgba(0,0,0,0)');
+  vig.addColorStop(1, 'rgba(0,0,0,0.44)');
+  ctx.globalAlpha = 1;
+  ctx.fillStyle = vig;
+  ctx.fillRect(0, 0, w, h);
+  ctx.restore();
+}
+
+function createSampleScene(kind) {
+  const w = 1280;
+  const h = 720;
+  const c = document.createElement('canvas');
+  c.width = w;
+  c.height = h;
+  const ctx = c.getContext('2d');
+
+  if (kind === 'twilight') {
+    const sky = ctx.createLinearGradient(0, 0, 0, h);
+    sky.addColorStop(0, '#18242e');
+    sky.addColorStop(0.5, '#3b4e5a');
+    sky.addColorStop(0.76, '#9c7d5e');
+    sky.addColorStop(1, '#222423');
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, w, h);
+
+    // Horizon glow
+    const sun = ctx.createRadialGradient(w * 0.62, h * 0.66, 20, w * 0.62, h * 0.66, 360);
+    sun.addColorStop(0, 'rgba(247, 211, 130, 0.55)');
+    sun.addColorStop(0.5, 'rgba(218, 152, 92, 0.18)');
+    sun.addColorStop(1, 'rgba(218, 152, 92, 0)');
+    ctx.fillStyle = sun;
+    ctx.fillRect(0, 0, w, h);
+
+    // Subtle city silhouettes
+    ctx.fillStyle = '#181e21';
+    const blocks = [
+      [0, 500, 120, 220], [110, 440, 86, 280], [210, 515, 130, 205],
+      [350, 465, 74, 255], [440, 520, 160, 200], [640, 495, 110, 225],
+      [780, 420, 96, 300], [890, 470, 124, 250], [1030, 505, 92, 215],
+      [1135, 455, 150, 265]
+    ];
+    for (const [bx, by, bw, bh] of blocks) ctx.fillRect(bx, by, bw, bh);
+
+    // Soft window bokeh points
+    ctx.fillStyle = 'rgba(247, 219, 146, 0.45)';
+    for (let i = 0; i < 42; i++) {
+      const wx = 128 + ((i * 197) % 1090);
+      const wy = 472 + ((i * 71) % 140);
+      ctx.fillRect(wx, wy, 4, 6);
+    }
+    paintFilmGrain(ctx, w, h, 101);
+  } else if (kind === 'rain') {
+    const bg = ctx.createLinearGradient(0, 0, w, h);
+    bg.addColorStop(0, '#1e2c30');
+    bg.addColorStop(0.55, '#2b3b40');
+    bg.addColorStop(1, '#151c1e');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, w, h);
+
+    // Warm interior lamp glow
+    const lamp = ctx.createRadialGradient(w * 0.24, h * 0.44, 15, w * 0.24, h * 0.44, 420);
+    lamp.addColorStop(0, 'rgba(255, 210, 130, 0.58)');
+    lamp.addColorStop(0.5, 'rgba(220, 150, 80, 0.16)');
+    lamp.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = lamp;
+    ctx.fillRect(0, 0, w, h);
+
+    // Distant city bokeh circles
+    const lights = [
+      [820, 290, 28, 'rgba(247, 200, 118, 0.2)'],
+      [940, 340, 38, 'rgba(170, 212, 218, 0.16)'],
+      [1060, 260, 22, 'rgba(247, 200, 118, 0.18)'],
+      [690, 370, 32, 'rgba(228, 138, 112, 0.16)'],
+      [580, 300, 18, 'rgba(255, 232, 180, 0.22)']
+    ];
+    for (const [lx, ly, lr, lc] of lights) {
+      ctx.beginPath();
+      ctx.arc(lx, ly, lr, 0, Math.PI * 2);
+      ctx.fillStyle = lc;
+      ctx.fill();
+    }
+
+    // Rain streaks
+    ctx.strokeStyle = 'rgba(226, 240, 242, 0.14)';
+    ctx.lineWidth = 1.5;
+    for (let i = 0; i < 65; i++) {
+      const rx = (i * 83) % w;
+      const ry = (i * 139) % h;
+      ctx.beginPath();
+      ctx.moveTo(rx, ry);
+      ctx.lineTo(rx - 6, ry + 52 + (i % 4) * 14);
+      ctx.stroke();
+    }
+    paintFilmGrain(ctx, w, h, 202);
+  } else if (kind === 'coast') {
+    const sky = ctx.createLinearGradient(0, 0, 0, h);
+    sky.addColorStop(0, '#233238');
+    sky.addColorStop(0.55, '#596e72');
+    sky.addColorStop(0.66, '#b8b2a0');
+    sky.addColorStop(0.67, '#1d2d30');
+    sky.addColorStop(1, '#10191a');
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, w, h);
+
+    // Distant headland silhouette
+    ctx.fillStyle = '#263437';
+    ctx.beginPath();
+    ctx.moveTo(0, h * 0.66);
+    ctx.quadraticCurveTo(w * 0.18, h * 0.54, w * 0.42, h * 0.66);
+    ctx.lineTo(0, h * 0.66);
+    ctx.fill();
+
+    // Subtle sea shimmer
+    const ref = ctx.createLinearGradient(w * 0.64, h * 0.67, w * 0.64, h);
+    ref.addColorStop(0, 'rgba(246, 224, 175, 0.34)');
+    ref.addColorStop(1, 'rgba(246, 224, 175, 0)');
+    ctx.fillStyle = ref;
+    for (let y = h * 0.68; y < h; y += 14) {
+      const span = 120 + (y - h * 0.68) * 0.9;
+      ctx.fillRect(w * 0.64 - span / 2, y, span, 3);
+    }
+    paintFilmGrain(ctx, w, h, 303);
+  } else {
+    // Minimal architectural golden hour scene for Classic Meme
+    const wall = ctx.createLinearGradient(0, 0, w, h);
+    wall.addColorStop(0, '#3a4a44');
+    wall.addColorStop(0.52, '#5a6e65');
+    wall.addColorStop(1, '#26312d');
+    ctx.fillStyle = wall;
+    ctx.fillRect(0, 0, w, h);
+
+    // Warm angled light shaft
+    ctx.fillStyle = 'rgba(242, 209, 134, 0.28)';
+    ctx.beginPath();
+    ctx.moveTo(w * 0.15, 0);
+    ctx.lineTo(w * 0.72, 0);
+    ctx.lineTo(w * 0.48, h);
+    ctx.lineTo(0, h);
+    ctx.closePath();
+    ctx.fill();
+
+    // Subtle horizon band / desk surface
+    ctx.fillStyle = '#1e2623';
+    ctx.fillRect(0, h * 0.72, w, h * 0.28);
+    ctx.fillStyle = 'rgba(242, 209, 134, 0.16)';
+    ctx.fillRect(0, h * 0.72, w, 4);
+    paintFilmGrain(ctx, w, h, 404);
+  }
+  return c;
+}
+
+function makeThumb(sourceCanvas) {
+  const tw = 160;
+  const th = Math.max(60, Math.round((sourceCanvas.height / sourceCanvas.width) * tw));
+  const c = document.createElement('canvas');
+  c.width = tw;
+  c.height = th;
+  const ctx = c.getContext('2d');
+  ctx.drawImage(sourceCanvas, 0, 0, tw, th);
+  try { return c.toDataURL('image/jpeg', 0.72); } catch { return ''; }
+}
+
+function loadSampleFrames() {
+  const pack = samplePack(getLang());
+  const scenes = [
+    { kind: 'twilight', text: state.demoTouched ? (state.stitchTexts[0] ?? pack.stitch[0]) : pack.stitch[0] },
+    { kind: 'rain', text: state.demoTouched ? (state.stitchTexts[1] ?? pack.stitch[1]) : pack.stitch[1] },
+    { kind: 'coast', text: state.demoTouched ? (state.stitchTexts[2] ?? pack.stitch[2]) : pack.stitch[2] }
+  ];
+  stitchFrames = scenes.map(sc => {
+    const source = createSampleScene(sc.kind);
+    return {
+      id: frameIdSeq++,
+      source,
+      thumb: makeThumb(source),
+      text: sc.text,
+      offsetY: 100,
+      isSample: true
+    };
+  });
+  const memeSource = createSampleScene('desk');
+  memeFrame = { source: memeSource, isSample: true };
+  if (!state.demoTouched) {
+    state.memeTop = pack.memeTop;
+    state.memeBottom = pack.memeBottom;
+  }
+}
+
+// ---------- Image Import (Memory Safe for iOS Safari) ----------
+async function decodeImageToCanvas(file) {
+  let bitmap = null;
+  let imgUrl = null;
+  try {
+    let w, h, sourceImg;
+    if (typeof createImageBitmap === 'function') {
+      bitmap = await createImageBitmap(file);
+      w = bitmap.width;
+      h = bitmap.height;
+      sourceImg = bitmap;
+    } else {
+      imgUrl = URL.createObjectURL(file);
+      const img = await new Promise((resolve, reject) => {
+        const i = new Image();
+        i.onload = () => resolve(i);
+        i.onerror = reject;
+        i.setAttribute('src', imgUrl);
+      });
+      w = img.naturalWidth || img.width;
+      h = img.naturalHeight || img.height;
+      sourceImg = img;
+    }
+    if (!w || !h) throw Error('Invalid dimensions');
+    const scale = Math.min(1, MAX_IMAGE_EDGE / Math.max(w, h));
+    const dw = Math.max(1, Math.round(w * scale));
+    const dh = Math.max(1, Math.round(h * scale));
+    const c = document.createElement('canvas');
+    c.width = dw;
+    c.height = dh;
+    const ctx = c.getContext('2d');
+    ctx.drawImage(sourceImg, 0, 0, dw, dh);
+    return c;
+  } finally {
+    if (bitmap && typeof bitmap.close === 'function') bitmap.close();
+    if (imgUrl) URL.revokeObjectURL(imgUrl);
+  }
+}
+
+async function handleImageFiles(fileList) {
+  const files = [...fileList].filter(f => f && f.type && f.type.startsWith('image/'));
+  if (!files.length) {
+    showToast(t('invalidImage'));
+    return;
+  }
+  if (state.mode === 'meme') {
+    try {
+      const source = await decodeImageToCanvas(files[0]);
+      memeFrame = { source, isSample: false };
+      renderAll();
+      showToast(t('replacedImage'));
+    } catch {
+      showToast(t('invalidImage'));
+    }
+    return;
+  }
+
+  // Stitch mode: replace built-in sample frames automatically when user adds first custom photo
+  const replacingSample = stitchFrames.length > 0 && stitchFrames.every(f => f.isSample);
+  let targetList = replacingSample ? [] : stitchFrames.slice();
+  let added = 0;
+  for (const file of files) {
+    if (targetList.length >= MAX_FRAMES) {
+      showToast(t('maxFramesReached'));
+      break;
+    }
+    try {
+      const source = await decodeImageToCanvas(file);
+      targetList.push({
+        id: frameIdSeq++,
+        source,
+        thumb: makeThumb(source),
+        text: '',
+        offsetY: 100,
+        isSample: false
+      });
+      added++;
+    } catch {
+      showToast(t('invalidImage'));
+    }
+  }
+  if (added > 0) {
+    stitchFrames = targetList;
+    saveState();
+    renderAll();
+    showToast(t('addedImages', { n: added }));
+  }
+}
+
+// ---------- Canvas Typography & Drawing ----------
+function wrapLines(ctx, text, maxWidth) {
+  const paragraphs = String(text || '').split(/\r?\n/);
+  const lines = [];
+  for (const para of paragraphs) {
+    if (!para.trim()) {
+      lines.push('');
+      continue;
+    }
+    let current = '';
+    for (const ch of para) {
+      const next = current + ch;
+      if (ctx.measureText(next).width > maxWidth && current) {
+        // Prefer breaking at last space for Latin phrases when available
+        const lastSpace = current.lastIndexOf(' ');
+        if (lastSpace > current.length * 0.45) {
+          lines.push(current.slice(0, lastSpace));
+          current = (current.slice(lastSpace + 1) + ch).trimStart();
+        } else {
+          lines.push(current);
+          current = ch === ' ' ? '' : ch;
+        }
+      } else {
+        current = next;
+      }
+    }
+    if (current) lines.push(current);
+  }
+  while (lines.length && !lines[0]) lines.shift();
+  while (lines.length && !lines[lines.length - 1]) lines.pop();
+  return lines;
+}
+
+function drawCaption(ctx, rawText, box, align, anchor) {
+  const formatted = state.uppercase ? rawText.toUpperCase() : rawText;
+  if (!formatted.trim()) return;
+
+  const scale = box.canvasWidth / 1080;
+  const fontSize = Math.max(16, Math.round(state.fontSize * scale));
+  const strokeW = Math.round(state.strokeWidth * scale * 2); // Canvas stroke paints half inside/outside
+  const padX = Math.round(box.w * 0.055);
+  const maxTextW = Math.max(60, box.w - padX * 2);
+  const lineHeight = Math.round(fontSize * 1.24);
+
+  ctx.save();
+  ctx.font = (FONT_STACKS[state.font] || FONT_STACKS.sans).replace('{size}', fontSize);
+  ctx.textBaseline = 'top';
+  ctx.lineJoin = 'round';
+  ctx.miterLimit = 2;
+
+  const lines = wrapLines(ctx, formatted, maxTextW);
+  if (!lines.length) { ctx.restore(); return; }
+
+  const blockH = lines.length * lineHeight;
+  let startY;
+  if (anchor === 'top') startY = box.y + box.padY;
+  else if (anchor === 'center') startY = box.y + (box.h - blockH) / 2;
+  else startY = box.y + box.h - blockH - box.padY;
+  startY = Math.max(box.y + 4, Math.min(box.y + box.h - blockH - 4, startY));
+
+  let x;
+  if (align === 'left') { ctx.textAlign = 'left'; x = box.x + padX; }
+  else if (align === 'right') { ctx.textAlign = 'right'; x = box.x + box.w - padX; }
+  else { ctx.textAlign = 'center'; x = box.x + box.w / 2; }
+
+  // Optional caption pill box
+  if (state.boxBg) {
+    const widest = Math.max(...lines.map(l => ctx.measureText(l).width));
+    const bxPad = Math.round(fontSize * 0.38);
+    const byPad = Math.round(fontSize * 0.18);
+    const bw = Math.min(box.w - 16, widest + bxPad * 2);
+    let bx = x - bw / 2;
+    if (align === 'left') bx = x - bxPad;
+    else if (align === 'right') bx = x - bw + bxPad;
+    const by = startY - byPad;
+    const bh = blockH + byPad * 1.5;
+    ctx.fillStyle = 'rgba(14, 18, 16, 0.72)';
+    const r = Math.round(fontSize * 0.22);
+    ctx.beginPath();
+    ctx.moveTo(bx + r, by);
+    ctx.arcTo(bx + bw, by, bx + bw, by + bh, r);
+    ctx.arcTo(bx + bw, by + bh, bx, by + bh, r);
+    ctx.arcTo(bx, by + bh, bx, by, r);
+    ctx.arcTo(bx, by, bx + bw, by, r);
+    ctx.closePath();
+    ctx.fill();
+  } else if (strokeW === 0) {
+    ctx.shadowColor = 'rgba(0, 0, 0, 0.78)';
+    ctx.shadowBlur = Math.max(6, Math.round(fontSize * 0.25));
+    ctx.shadowOffsetY = Math.max(2, Math.round(fontSize * 0.06));
+  }
+
+  for (let i = 0; i < lines.length; i++) {
+    const ly = startY + i * lineHeight;
+    if (strokeW > 0) {
+      ctx.strokeStyle = state.strokeColor;
+      ctx.lineWidth = strokeW;
+      ctx.strokeText(lines[i], x, ly);
+    }
+    ctx.fillStyle = state.textColor;
+    ctx.fillText(lines[i], x, ly);
+  }
+  ctx.restore();
+}
+
+function computeCanvas() {
+  const canvas = el('previewCanvas');
+  const note = el('memoryNote');
+  const targetW = state.exportWidth;
+  let drawW = targetW;
+  let drawH = 100;
+  let scaledDown = false;
+
+  if (state.mode === 'stitch') {
+    const frames = stitchFrames;
+    if (!frames.length) {
+      canvas.width = targetW;
+      canvas.height = Math.round(targetW * 0.5625);
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#181d1a';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      el('canvasMeta').textContent = canvas.width + ' × ' + canvas.height + ' px';
+      note.hidden = true;
+      return;
+    }
+
+    const gapBase = state.frameGap;
+    const bandFrac = state.bandHeight / 100;
+    const rawHeights = frames.map((f, idx) => {
+      const fullH = (f.source.height / f.source.width) * targetW;
+      return idx === 0 ? fullH : Math.max(48, fullH * bandFrac);
+    });
+    const totalRawH = rawHeights.reduce((a, b) => a + b, 0) + gapBase * Math.max(0, frames.length - 1);
+
+    // Protect iOS Safari against >12MP canvas crashes
+    let scale = 1;
+    if (targetW * totalRawH > MAX_CANVAS_PIXELS) {
+      scale = Math.sqrt(MAX_CANVAS_PIXELS / (targetW * totalRawH));
+      scaledDown = true;
+    }
+    drawW = Math.max(240, Math.round(targetW * scale));
+    const heights = rawHeights.map(h => Math.max(24, Math.round(h * scale)));
+    const gap = Math.round(gapBase * scale);
+    drawH = heights.reduce((a, b) => a + b, 0) + gap * Math.max(0, frames.length - 1);
+
+    canvas.width = drawW;
+    canvas.height = drawH;
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#111413';
+    ctx.fillRect(0, 0, drawW, drawH);
+
+    let y = 0;
+    frames.forEach((f, idx) => {
+      const fh = heights[idx];
+      if (idx === 0) {
+        ctx.drawImage(f.source, 0, 0, f.source.width, f.source.height, 0, y, drawW, fh);
+        drawCaption(ctx, f.text, {
+          x: 0, y, w: drawW, h: fh, canvasWidth: drawW,
+          padY: Math.round(fh * (state.marginY / 100))
+        }, state.align, 'bottom');
+      } else {
+        const srcBandH = Math.max(16, f.source.height * bandFrac);
+        const maxSy = Math.max(0, f.source.height - srcBandH);
+        const sy = maxSy * (f.offsetY / 100);
+        ctx.drawImage(f.source, 0, sy, f.source.width, srcBandH, 0, y, drawW, fh);
+        drawCaption(ctx, f.text, {
+          x: 0, y, w: drawW, h: fh, canvasWidth: drawW,
+          padY: Math.round(fh * 0.08)
+        }, state.align, 'center');
+      }
+      y += fh + gap;
+    });
+  } else {
+    // Classic Meme mode
+    const frameImg = memeFrame?.source || createSampleScene('desk');
+    let imgW = targetW;
+    let imgH = Math.round((frameImg.height / frameImg.width) * targetW);
+    if (state.aspect === '1:1') imgH = imgW;
+    else if (state.aspect === '4:5') imgH = Math.round(imgW * 1.25);
+
+    const hasBar = state.layout === 'white' || state.layout === 'black';
+    const topBarH = hasBar ? Math.round(imgW * 0.16) : 0;
+    const botBarH = hasBar ? Math.round(imgW * 0.14) : 0;
+    const totalRawH = imgH + topBarH + botBarH;
+
+    let scale = 1;
+    if (targetW * totalRawH > MAX_CANVAS_PIXELS) {
+      scale = Math.sqrt(MAX_CANVAS_PIXELS / (targetW * totalRawH));
+      scaledDown = true;
+    }
+    drawW = Math.max(240, Math.round(targetW * scale));
+    const sImgH = Math.round(imgH * scale);
+    const sTopBar = Math.round(topBarH * scale);
+    const sBotBar = Math.round(botBarH * scale);
+    drawH = sImgH + sTopBar + sBotBar;
+
+    canvas.width = drawW;
+    canvas.height = drawH;
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = state.layout === 'white' ? '#ffffff' : '#0f1211';
+    ctx.fillRect(0, 0, drawW, drawH);
+
+    // Cover-crop source image cleanly into target aspect box
+    const srcRatio = frameImg.width / frameImg.height;
+    const dstRatio = drawW / sImgH;
+    let sx = 0, sy = 0, sw = frameImg.width, sh = frameImg.height;
+    if (srcRatio > dstRatio) {
+      sw = frameImg.height * dstRatio;
+      sx = (frameImg.width - sw) / 2;
+    } else if (srcRatio < dstRatio) {
+      sh = frameImg.width / dstRatio;
+      sy = (frameImg.height - sh) / 2;
+    }
+    ctx.drawImage(frameImg, sx, sy, sw, sh, 0, sTopBar, drawW, sImgH);
+
+    if (hasBar) {
+      const prevColor = state.textColor;
+      const prevStroke = state.strokeWidth;
+      const prevBox = state.boxBg;
+      if (state.layout === 'white') {
+        state.textColor = '#181c1a';
+        state.strokeWidth = 0;
+        state.boxBg = false;
+      }
+      try {
+        ctx.save();
+        if (state.layout === 'white') ctx.shadowColor = 'transparent';
+        drawCaption(ctx, state.memeTop, {
+          x: 0, y: 0, w: drawW, h: sTopBar, canvasWidth: drawW, padY: 8
+        }, state.align, 'center');
+        drawCaption(ctx, state.memeBottom, {
+          x: 0, y: sTopBar + sImgH, w: drawW, h: sBotBar, canvasWidth: drawW, padY: 8
+        }, state.align, 'center');
+        ctx.restore();
+      } finally {
+        state.textColor = prevColor;
+        state.strokeWidth = prevStroke;
+        state.boxBg = prevBox;
+      }
+    } else {
+      const pad = Math.round(sImgH * (state.marginY / 100));
+      drawCaption(ctx, state.memeTop, {
+        x: 0, y: 0, w: drawW, h: sImgH * 0.5, canvasWidth: drawW, padY: pad
+      }, state.align, 'top');
+      drawCaption(ctx, state.memeBottom, {
+        x: 0, y: sImgH * 0.5, w: drawW, h: sImgH * 0.5, canvasWidth: drawW, padY: pad
+      }, state.align, 'bottom');
+    }
+  }
+
+  el('canvasMeta').textContent = drawW + ' × ' + drawH + ' px';
+  if (scaledDown) {
+    note.textContent = t('memoryScaled', { w: drawW, h: drawH });
+    note.hidden = false;
+  } else {
+    note.hidden = true;
+  }
+}
+
+// ---------- Export / Copy / Share ----------
+function exportBlob() {
+  const canvas = el('previewCanvas');
+  const mime = state.exportFormat === 'jpeg' ? 'image/jpeg' : 'image/png';
+  const quality = state.exportFormat === 'jpeg' ? 0.92 : undefined;
+  return new Promise(resolve => canvas.toBlob(resolve, mime, quality));
+}
+
+function downloadFileName() {
+  const ext = state.exportFormat === 'jpeg' ? 'jpg' : 'png';
+  const stamp = new Date().toISOString().slice(0, 19).replace(/[-:T]/g, '');
+  return 'meme-caption-' + state.mode + '-' + stamp + '.' + ext;
+}
+
+async function handleExport() {
+  const blob = await exportBlob();
+  if (!blob) { showToast(t('loadError')); return; }
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.setAttribute('href', url);
+  a.download = downloadFileName();
+  document.body.append(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 4000);
+  showToast(t('exportedOk'));
+}
+
+async function handleCopyImage() {
+  const canvas = el('previewCanvas');
+  const pngBlob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
+  if (!pngBlob || typeof ClipboardItem === 'undefined' || !navigator.clipboard?.write) {
+    showToast(t('copyUnsupported'));
+    return;
+  }
+  try {
+    await navigator.clipboard.write([new ClipboardItem({ 'image/png': pngBlob })]);
+    showToast(t('copiedOk'));
+  } catch {
+    showToast(t('copyUnsupported'));
+  }
+}
+
+function shareSummaryText() {
+  if (state.mode === 'stitch') {
+    const lines = stitchFrames.map(f => f.text.trim()).filter(Boolean);
+    return lines.length ? lines.slice(0, 3).join(' / ') : t('appName');
+  }
+  const parts = [state.memeTop.trim(), state.memeBottom.trim()].filter(Boolean);
+  return parts.length ? parts.join(' — ') : t('appName');
+}
+
+async function handleShare() {
+  const summary = shareSummaryText();
+  const blob = await exportBlob();
+  const ext = state.exportFormat === 'jpeg' ? 'jpg' : 'png';
+  const mime = state.exportFormat === 'jpeg' ? 'image/jpeg' : 'image/png';
+  const file = blob ? new File([blob], 'meme-caption.' + ext, { type: mime }) : null;
+
+  if (navigator.share) {
+    try {
+      if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
+        await navigator.share({ title: t('appName'), text: summary + '\n' + SHARE_URL, files: [file] });
+        return;
+      }
+      await navigator.share({ title: t('appName'), text: summary, url: SHARE_URL });
+      return;
+    } catch (err) {
+      if (err && err.name === 'AbortError') return;
+    }
+  }
+
+  // Fallback: copy readable caption summary + official link (R102)
+  const payload = summary + '\n' + SHARE_URL;
+  try {
+    await navigator.clipboard.writeText(payload);
+    showToast(t('copiedLinkOk'));
+  } catch {
+    await handleExport();
+    showToast(t('shareUnsupported'));
+  }
+}
+
+// ---------- UI Rendering ----------
+function renderFramesList() {
+  const list = el('framesList');
+  list.replaceChildren();
+  el('frameCount').textContent = stitchFrames.length + ' / ' + MAX_FRAMES;
+
+  stitchFrames.forEach((f, idx) => {
+    const item = document.createElement('div');
+    item.className = 'frame-item';
+
+    const thumbWrap = document.createElement('div');
+    thumbWrap.className = 'frame-thumb-wrap';
+    const img = document.createElement('img');
+    img.className = 'frame-thumb';
+    img.alt = '';
+    img.setAttribute('src', f.thumb);
+    const tag = document.createElement('span');
+    tag.className = 'frame-tag';
+    tag.textContent = String(idx + 1).padStart(2, '0') + ' · ' + (idx === 0 ? t('fullLabel') : t('cropLabel'));
+    thumbWrap.append(img, tag);
+
+    const body = document.createElement('div');
+    body.className = 'frame-body';
+
+    const input = document.createElement('input');
+    input.type = 'text';
+    input.value = f.text;
+    input.placeholder = t('subtitlePlaceholder');
+    input.setAttribute('aria-label', t('framesHeading') + ' ' + (idx + 1));
+    input.addEventListener('input', () => {
+      f.text = input.value;
+      state.demoTouched = true;
+      saveState();
+      computeCanvas();
+    });
+
+    const actions = document.createElement('div');
+    actions.className = 'frame-actions';
+
+    if (idx > 0) {
+      const offWrap = document.createElement('label');
+      offWrap.className = 'frame-offset-wrap';
+      const offLabel = document.createElement('span');
+      offLabel.textContent = t('cropOffsetLabel');
+      const offRange = document.createElement('input');
+      offRange.type = 'range';
+      offRange.min = '0';
+      offRange.max = '100';
+      offRange.step = '2';
+      offRange.value = String(f.offsetY);
+      offRange.setAttribute('aria-label', t('cropOffsetLabel'));
+      offRange.addEventListener('input', () => {
+        f.offsetY = Number(offRange.value);
+        computeCanvas();
+      });
+      offWrap.append(offLabel, offRange);
+      actions.append(offWrap);
+    }
+
+    const btns = document.createElement('div');
+    btns.className = 'frame-btns';
+
+    const upBtn = document.createElement('button');
+    upBtn.type = 'button';
+    upBtn.className = 'mini-btn';
+    upBtn.textContent = '↑';
+    upBtn.disabled = idx === 0;
+    upBtn.setAttribute('aria-label', t('moveUp'));
+    upBtn.addEventListener('click', () => {
+      const tmp = stitchFrames[idx - 1];
+      stitchFrames[idx - 1] = stitchFrames[idx];
+      stitchFrames[idx] = tmp;
+      saveState();
+      renderFramesList();
+      computeCanvas();
+    });
+
+    const downBtn = document.createElement('button');
+    downBtn.type = 'button';
+    downBtn.className = 'mini-btn';
+    downBtn.textContent = '↓';
+    downBtn.disabled = idx === stitchFrames.length - 1;
+    downBtn.setAttribute('aria-label', t('moveDown'));
+    downBtn.addEventListener('click', () => {
+      const tmp = stitchFrames[idx + 1];
+      stitchFrames[idx + 1] = stitchFrames[idx];
+      stitchFrames[idx] = tmp;
+      saveState();
+      renderFramesList();
+      computeCanvas();
+    });
+
+    const delBtn = document.createElement('button');
+    delBtn.type = 'button';
+    delBtn.className = 'mini-btn del';
+    delBtn.textContent = '×';
+    delBtn.setAttribute('aria-label', t('removeFrame'));
+    delBtn.addEventListener('click', () => {
+      const snapshot = stitchFrames.slice();
+      stitchFrames.splice(idx, 1);
+      saveState();
+      renderFramesList();
+      computeCanvas();
+      showToast(t('frameRemoved'), () => {
+        stitchFrames = snapshot;
+        saveState();
+        renderFramesList();
+        computeCanvas();
+      });
+    });
+
+    btns.append(upBtn, downBtn, delBtn);
+    actions.append(btns);
+    body.append(input, actions);
+    item.append(thumbWrap, body);
+    list.append(item);
+  });
+}
+
+function syncControls() {
+  const isStitch = state.mode === 'stitch';
+  el('modeStitch').classList.toggle('active', isStitch);
+  el('modeStitch').setAttribute('aria-selected', String(isStitch));
+  el('modeMeme').classList.toggle('active', !isStitch);
+  el('modeMeme').setAttribute('aria-selected', String(!isStitch));
+  el('stitchPanel').hidden = !isStitch;
+  el('memePanel').hidden = isStitch;
+
+  el('imageInput').multiple = isStitch;
+  el('uploadLabel').textContent = isStitch ? t('addImages') : t('replacePhoto');
+  el('sourceBadge').textContent = (isStitch ? stitchFrames.every(f => f.isSample) : (memeFrame?.isSample !== false))
+    ? t('sampleBadge')
+    : t('customBadge');
+
+  el('bandHeight').value = String(state.bandHeight);
+  el('bandHeightOut').textContent = state.bandHeight + '%';
+  el('frameGap').value = String(state.frameGap);
+  el('frameGapOut').textContent = state.frameGap + ' px';
+
+  el('memeTop').value = state.memeTop;
+  el('memeBottom').value = state.memeBottom;
+  el('memeTop').placeholder = t('topPlaceholder');
+  el('memeBottom').placeholder = t('bottomPlaceholder');
+
+  for (const btn of el('layoutChips').querySelectorAll('button')) {
+    btn.classList.toggle('active', btn.dataset.layout === state.layout);
+  }
+  for (const btn of el('aspectChips').querySelectorAll('button')) {
+    btn.classList.toggle('active', btn.dataset.aspect === state.aspect);
+  }
+  for (const btn of el('presetChips').querySelectorAll('button')) {
+    btn.classList.toggle('active', btn.dataset.preset === state.preset);
+  }
+
+  el('fontSelect').value = state.font;
+  el('alignSelect').value = state.align;
+  el('fontSize').value = String(state.fontSize);
+  el('fontSizeOut').textContent = state.fontSize + ' px';
+  el('strokeWidth').value = String(state.strokeWidth);
+  el('strokeWidthOut').textContent = state.strokeWidth + ' px';
+  el('marginY').value = String(state.marginY);
+  el('marginYOut').textContent = state.marginY + '%';
+  el('exportWidth').value = String(state.exportWidth);
+  el('exportFormat').value = state.exportFormat;
+  el('textColor').value = state.textColor;
+  el('strokeColor').value = state.strokeColor;
+  el('uppercaseToggle').checked = state.uppercase;
+
+  const expSpan = el('exportBtn').querySelector('span');
+  if (expSpan) expSpan.textContent = state.exportFormat === 'jpeg' ? t('exportJpg') : t('exportPng');
+}
+
+function renderAll() {
+  syncControls();
+  if (state.mode === 'stitch') renderFramesList();
+  computeCanvas();
+}
+
+// ---------- Top-layer Toast + Undo (R098/R099) ----------
+function hideToast() {
+  const toast = el('toast');
+  if (toastTimer) { clearTimeout(toastTimer); toastTimer = null; }
+  undoSnapshot = null;
+  el('toastUndo').hidden = true;
+  if (typeof toast.hidePopover === 'function') {
+    try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+  }
+  toast.classList.remove('show');
+}
+
+function showToast(text, onUndo) {
+  const toast = el('toast');
+  if (toastTimer) clearTimeout(toastTimer);
+  el('toastText').textContent = text;
+  const undoBtn = el('toastUndo');
+  if (typeof onUndo === 'function') {
+    undoSnapshot = onUndo;
+    undoBtn.hidden = false;
+  } else {
+    undoSnapshot = null;
+    undoBtn.hidden = true;
+  }
+  if (typeof toast.showPopover === 'function') {
+    try { if (!toast.matches(':popover-open')) toast.showPopover(); } catch { toast.classList.add('show'); }
+  } else {
+    toast.classList.add('show');
+  }
+  toastTimer = setTimeout(hideToast, undoSnapshot ? 4500 : 1900);
+}
+
+// ---------- Language Handling ----------
+function resolveInitialLang() {
+  const params = new URLSearchParams(location.search);
+  const urlLang = params.get('lang');
+  if (urlLang && Object.hasOwn(messages, matchLanguage(urlLang) || '')) {
+    return matchLanguage(urlLang);
+  }
+  try {
+    const saved = localStorage.getItem(LANG_KEY);
+    if (saved && Object.hasOwn(messages, saved)) return saved;
+  } catch {}
+  return detectLanguage(navigator.languages, navigator.language);
+}
+
+function applyLanguage(lang) {
+  const resolved = Object.hasOwn(messages, lang) ? lang : 'en';
+  document.documentElement.lang = resolved;
+  document.documentElement.dir = resolved === 'ar' ? 'rtl' : 'ltr';
+  document.title = t('appName');
+  el('appTitle').textContent = t('appName');
+  const verEl = el('version');
+  if (verEl) verEl.textContent = (typeof RELEASE === 'string' ? RELEASE : 'v001') + ' · Beta';
+
+  for (const node of document.querySelectorAll('[data-text]')) {
+    node.textContent = t(node.dataset.text);
+  }
+  const fb = el('feedback');
+  if (fb) {
+    const ver = typeof RELEASE === 'string' ? RELEASE : 'v001';
+    fb.setAttribute('href', 'https://peterkuo.github.io/webApps/feedback/?app=meme-caption&v=' +
+      encodeURIComponent(ver) + '&lang=' + encodeURIComponent(resolved));
+  }
+
+  // Keep untouched demo captions synced with active UI language
+  if (!state.demoTouched) {
+    const pack = samplePack(resolved);
+    state.memeTop = pack.memeTop;
+    state.memeBottom = pack.memeBottom;
+    stitchFrames.forEach((f, idx) => {
+      if (f.isSample && pack.stitch[idx]) f.text = pack.stitch[idx];
+    });
+  }
+  renderAll();
+}
+
+function initLanguageMenu() {
+  const select = el('language');
+  select.replaceChildren();
+  const autoOpt = document.createElement('option');
+  autoOpt.value = 'auto';
+  autoOpt.textContent = t('auto');
+  select.append(autoOpt);
+  for (const [code, dict] of Object.entries(messages)) {
+    const opt = document.createElement('option');
+    opt.value = code;
+    opt.textContent = dict.name;
+    select.append(opt);
+  }
+  try {
+    const saved = localStorage.getItem(LANG_KEY);
+    select.value = saved && Object.hasOwn(messages, saved) ? saved : 'auto';
+  } catch {
+    select.value = 'auto';
+  }
+  select.addEventListener('change', () => {
+    const val = select.value;
+    if (val === 'auto') {
+      try { localStorage.removeItem(LANG_KEY); } catch {}
+      applyLanguage(detectLanguage(navigator.languages, navigator.language));
+    } else {
+      try { localStorage.setItem(LANG_KEY, val); } catch {}
+      applyLanguage(val);
+    }
+    autoOpt.textContent = t('auto');
+  });
+}
+
+// ---------- Wire Events ----------
+function wireEvents() {
+  const dialog = document.querySelector('dialog');
+
+  el('help').addEventListener('click', () => {
+    if (typeof dialog.showModal === 'function') dialog.showModal();
+    else dialog.setAttribute('open', '');
+  });
+
+  el('toastUndo').addEventListener('click', () => {
+    const fn = undoSnapshot;
+    hideToast();
+    if (fn) fn();
+  });
+
+  // Mode tabs
+  el('modeStitch').addEventListener('click', () => {
+    state.mode = 'stitch';
+    saveState();
+    renderAll();
+  });
+  el('modeMeme').addEventListener('click', () => {
+    state.mode = 'meme';
+    saveState();
+    renderAll();
+  });
+
+  // Image loading
+  el('uploadBtn').addEventListener('click', () => el('imageInput').click());
+  el('imageInput').addEventListener('change', e => {
+    if (e.target.files?.length) handleImageFiles(e.target.files);
+    e.target.value = '';
+  });
+
+  el('pasteBtn').addEventListener('click', async () => {
+    if (navigator.clipboard?.read) {
+      try {
+        const items = await navigator.clipboard.read();
+        for (const item of items) {
+          const imgType = item.types.find(tp => tp.startsWith('image/'));
+          if (imgType) {
+            const blob = await item.getType(imgType);
+            await handleImageFiles([blob]);
+            return;
+          }
+        }
+        showToast(t('pasteEmpty'));
+        return;
+      } catch { /* fall through to keyboard hint */ }
+    }
+    showToast(t('pasteHint'));
+  });
+
+  document.addEventListener('paste', e => {
+    const active = document.activeElement;
+    if (active && (active.tagName === 'INPUT' || active.tagName === 'TEXTAREA')) return;
+    const files = [];
+    for (const item of e.clipboardData?.items || []) {
+      if (item.type.startsWith('image/')) {
+        const file = item.getAsFile();
+        if (file) files.push(file);
+      }
+    }
+    if (files.length) {
+      e.preventDefault();
+      handleImageFiles(files);
+    }
+  });
+
+  // Drag & Drop on preview stage
+  const dropZone = el('dropZone');
+  const dropHint = el('dropHint');
+  dropZone.addEventListener('dragenter', e => {
+    e.preventDefault();
+    dragCounter++;
+    dropZone.classList.add('drag-over');
+    dropHint.hidden = false;
+  });
+  dropZone.addEventListener('dragover', e => e.preventDefault());
+  dropZone.addEventListener('dragleave', () => {
+    dragCounter = Math.max(0, dragCounter - 1);
+    if (!dragCounter) {
+      dropZone.classList.remove('drag-over');
+      dropHint.hidden = true;
+    }
+  });
+  dropZone.addEventListener('drop', e => {
+    e.preventDefault();
+    dragCounter = 0;
+    dropZone.classList.remove('drag-over');
+    dropHint.hidden = true;
+    if (e.dataTransfer?.files?.length) handleImageFiles(e.dataTransfer.files);
+  });
+
+  el('demoBtn').addEventListener('click', () => {
+    const prevStitch = stitchFrames.slice();
+    const prevMeme = memeFrame;
+    const prevTouched = state.demoTouched;
+    const prevTop = state.memeTop;
+    const prevBottom = state.memeBottom;
+    state.demoTouched = false;
+    loadSampleFrames();
+    saveState();
+    renderAll();
+    showToast(t('sampleLoaded'), () => {
+      stitchFrames = prevStitch;
+      memeFrame = prevMeme;
+      state.demoTouched = prevTouched;
+      state.memeTop = prevTop;
+      state.memeBottom = prevBottom;
+      saveState();
+      renderAll();
+    });
+  });
+
+  // Primary outputs
+  el('exportBtn').addEventListener('click', handleExport);
+  el('copyBtn').addEventListener('click', handleCopyImage);
+  el('shareBtn').addEventListener('click', handleShare);
+
+  // Stitch sliders
+  el('bandHeight').addEventListener('input', e => {
+    state.bandHeight = Number(e.target.value);
+    el('bandHeightOut').textContent = state.bandHeight + '%';
+    saveState();
+    computeCanvas();
+  });
+  el('frameGap').addEventListener('input', e => {
+    state.frameGap = Number(e.target.value);
+    el('frameGapOut').textContent = state.frameGap + ' px';
+    saveState();
+    computeCanvas();
+  });
+
+  // Classic Meme inputs
+  el('memeTop').addEventListener('input', e => {
+    state.memeTop = e.target.value;
+    state.demoTouched = true;
+    saveState();
+    computeCanvas();
+  });
+  el('memeBottom').addEventListener('input', e => {
+    state.memeBottom = e.target.value;
+    state.demoTouched = true;
+    saveState();
+    computeCanvas();
+  });
+
+  for (const btn of el('layoutChips').querySelectorAll('button')) {
+    btn.addEventListener('click', () => {
+      state.layout = btn.dataset.layout;
+      saveState();
+      syncControls();
+      computeCanvas();
+    });
+  }
+  for (const btn of el('aspectChips').querySelectorAll('button')) {
+    btn.addEventListener('click', () => {
+      state.aspect = btn.dataset.aspect;
+      saveState();
+      syncControls();
+      computeCanvas();
+    });
+  }
+
+  // One-click style presets
+  for (const btn of el('presetChips').querySelectorAll('button')) {
+    btn.addEventListener('click', () => {
+      const p = PRESETS[btn.dataset.preset];
+      if (!p) return;
+      state.preset = btn.dataset.preset;
+      state.font = p.font;
+      state.fontSize = p.fontSize;
+      state.strokeWidth = p.strokeWidth;
+      state.textColor = p.textColor;
+      state.strokeColor = p.strokeColor;
+      state.uppercase = p.uppercase;
+      state.boxBg = p.boxBg;
+      saveState();
+      syncControls();
+      computeCanvas();
+    });
+  }
+
+  // Shared typography controls
+  el('fontSelect').addEventListener('change', e => { state.font = e.target.value; saveState(); computeCanvas(); });
+  el('alignSelect').addEventListener('change', e => { state.align = e.target.value; saveState(); computeCanvas(); });
+  el('fontSize').addEventListener('input', e => {
+    state.fontSize = Number(e.target.value);
+    el('fontSizeOut').textContent = state.fontSize + ' px';
+    saveState();
+    computeCanvas();
+  });
+  el('strokeWidth').addEventListener('input', e => {
+    state.strokeWidth = Number(e.target.value);
+    el('strokeWidthOut').textContent = state.strokeWidth + ' px';
+    saveState();
+    computeCanvas();
+  });
+  el('marginY').addEventListener('input', e => {
+    state.marginY = Number(e.target.value);
+    el('marginYOut').textContent = state.marginY + '%';
+    saveState();
+    computeCanvas();
+  });
+  el('exportWidth').addEventListener('change', e => { state.exportWidth = Number(e.target.value); saveState(); computeCanvas(); });
+  el('exportFormat').addEventListener('change', e => { state.exportFormat = e.target.value; saveState(); syncControls(); });
+  el('textColor').addEventListener('input', e => { state.textColor = e.target.value; saveState(); computeCanvas(); });
+  el('strokeColor').addEventListener('input', e => { state.strokeColor = e.target.value; saveState(); computeCanvas(); });
+  el('uppercaseToggle').addEventListener('change', e => { state.uppercase = e.target.checked; saveState(); computeCanvas(); });
+
+  // Destructive-safe Clear text with Undo (R099)
+  el('clearTextBtn').addEventListener('click', () => {
+    const prevTop = state.memeTop;
+    const prevBottom = state.memeBottom;
+    const prevTexts = stitchFrames.map(f => f.text);
+    const prevTouched = state.demoTouched;
+    state.demoTouched = true;
+    state.memeTop = '';
+    state.memeBottom = '';
+    stitchFrames.forEach(f => { f.text = ''; });
+    saveState();
+    renderAll();
+    showToast(t('textCleared'), () => {
+      state.memeTop = prevTop;
+      state.memeBottom = prevBottom;
+      state.demoTouched = prevTouched;
+      stitchFrames.forEach((f, idx) => { f.text = prevTexts[idx] ?? ''; });
+      saveState();
+      renderAll();
+    });
+  });
+
+  // Reset settings in Help dialog
+  el('resetSettingsBtn').addEventListener('click', () => {
+    const prev = { ...state };
+    state = defaultState();
+    const pack = samplePack(getLang());
+    state.memeTop = pack.memeTop;
+    state.memeBottom = pack.memeBottom;
+    stitchFrames.forEach((f, idx) => {
+      if (f.isSample && pack.stitch[idx]) f.text = pack.stitch[idx];
+    });
+    saveState();
+    renderAll();
+    showToast(t('settingsReset'), () => {
+      state = prev;
+      saveState();
+      renderAll();
+    });
+  });
+
+  // Keyboard shortcuts (? Help, Esc close dialog)
+  document.addEventListener('keydown', e => {
+    const active = document.activeElement;
+    const typing = active && (active.tagName === 'INPUT' || active.tagName === 'TEXTAREA' || active.tagName === 'SELECT');
+    if (e.key === '?' && !typing && !e.ctrlKey && !e.metaKey && !dialog.open) {
+      e.preventDefault();
+      dialog.showModal();
+    } else if (e.key === 'Escape' && dialog.open) {
+      dialog.close();
+    }
+  });
+}
+
+// ---------- Global error safety net ----------
+window.addEventListener('error', () => {
+  try { showToast(t('loadError')); } catch {}
+});
+window.addEventListener('unhandledrejection', () => {
+  try { showToast(t('loadError')); } catch {}
+});
+
+// ---------- Boot ----------
+function boot() {
+  const initialLang = resolveInitialLang();
+  document.documentElement.lang = initialLang;
+  document.documentElement.dir = initialLang === 'ar' ? 'rtl' : 'ltr';
+  loadSampleFrames();
+  initLanguageMenu();
+  wireEvents();
+  applyLanguage(initialLang);
+}
+
+boot();
+</script>
+</body>
+</html>

@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#f4f2eb">
+  <meta name="description" content="Create movie subtitle stitch collages and classic top/bottom memes with crisp font and outline alignment. No watermark, no login, 100% offline.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Meme &amp; Subtitle">
+  <meta property="og:description" content="Movie subtitle stitcher and classic meme maker — one-click aligned fonts and outlines, zero watermark, no login.">
+  <title>Meme &amp; Subtitle</title>
+  <!-- web:head -->
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icons/app-192.png">
+  <link rel="apple-touch-icon" href="./icons/app-180.png">
+  <link rel="stylesheet" href="./style.css">
+  <script defer src="./version.js"></script>
+  <script defer src="./locales.js"></script>
+  <script defer src="./app.js"></script>
+  <script defer src="./site.js"></script>
+  <script defer src="./download.js"></script>
+  <script defer src="./versions.js"></script>
+  <!-- /web:head -->
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar">
+      <div class="brand-row">
+        <strong id="appTitle">Meme &amp; Subtitle</strong>
+        <span class="meta-tag" dir="ltr"><small id="version">v001 · Beta</small> <span class="author-by">by TaiOne</span></span>
+      </div>
+      <button id="help" type="button" class="icon-btn" aria-label="Help" aria-haspopup="dialog">?</button>
+    </header>
+
+    <div class="workspace">
+      <section class="stage-col" aria-label="Preview">
+        <div class="stage-frame" id="dropZone">
+          <canvas id="previewCanvas" width="1080" height="1040" aria-label="Live preview"></canvas>
+          <div class="drop-hint" id="dropHint" hidden>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m0 0-4 4m4-4 4 4M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+            <span data-text="dropHere">Drop images here</span>
+          </div>
+        </div>
+
+        <div class="stage-meta">
+          <span id="canvasMeta" class="mono-meta" dir="ltr">1080 × 1040 px</span>
+          <span class="meta-badge" data-text="noWatermark">No watermark</span>
+          <span id="sourceBadge" class="source-badge" data-text="sampleBadge">Sample</span>
+        </div>
+
+        <div class="action-bar">
+          <button id="exportBtn" type="button" class="btn-primary">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v12m0 0-4-4m4 4 4-4M4 19h16"/></svg>
+            <span data-text="exportPng">Export PNG</span>
+          </button>
+          <button id="copyBtn" type="button" class="btn-secondary">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg>
+            <span data-text="copyImage">Copy</span>
+          </button>
+          <button id="shareBtn" type="button" class="btn-secondary">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3m0 0-4 4m4-4 4 4M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>
+            <span data-text="shareBtn">Share</span>
+          </button>
+        </div>
+        <p id="memoryNote" class="inline-note" hidden></p>
+      </section>
+
+      <aside class="panel-col" aria-label="Editor">
+        <div class="mode-tabs" role="tablist">
+          <button id="modeStitch" type="button" role="tab" aria-selected="true" class="tab-btn active" data-text="modeStitch">Subtitle Stitch</button>
+          <button id="modeMeme" type="button" role="tab" aria-selected="false" class="tab-btn" data-text="modeMeme">Classic Meme</button>
+        </div>
+
+        <div class="card image-tools">
+          <input id="imageInput" type="file" accept="image/*" multiple hidden>
+          <button id="uploadBtn" type="button" class="btn-tool">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="m3 16 5-5 4 4 3-3 6 6"/><circle cx="8.5" cy="9" r="1.5"/></svg>
+            <span id="uploadLabel" data-text="addImages">Add images</span>
+          </button>
+          <button id="pasteBtn" type="button" class="btn-tool">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="3" width="8" height="4" rx="1"/><path d="M8 5H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/></svg>
+            <span data-text="pasteImage">Paste</span>
+          </button>
+          <button id="demoBtn" type="button" class="btn-tool">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.3-5.6L4 9"/><path d="M4 4v5h5"/></svg>
+            <span data-text="loadSample">Sample</span>
+          </button>
+        </div>
+
+        <section id="stitchPanel" class="card">
+          <div class="card-head">
+            <h2 data-text="framesHeading">Frames</h2>
+            <span id="frameCount" class="mono-meta" dir="ltr">3 / 12</span>
+          </div>
+          <p class="hint-text" data-text="stitchHint">Frame 1 stays full; later frames crop to the subtitle band. Leave text empty to keep original movie subtitles.</p>
+          <div id="framesList" class="frames-list"></div>
+          <div class="stitch-sliders">
+            <label class="field-row">
+              <span data-text="bandHeight">Subtitle band height</span>
+              <output id="bandHeightOut" class="mono-meta" dir="ltr">22%</output>
+            </label>
+            <input id="bandHeight" type="range" min="12" max="45" step="1" value="22">
+            <label class="field-row">
+              <span data-text="frameGap">Divider gap</span>
+              <output id="frameGapOut" class="mono-meta" dir="ltr">0 px</output>
+            </label>
+            <input id="frameGap" type="range" min="0" max="16" step="2" value="0">
+          </div>
+        </section>
+
+        <section id="memePanel" class="card" hidden>
+          <div class="card-head">
+            <h2 data-text="memeHeading">Captions</h2>
+          </div>
+          <label class="field-label" for="memeTop" data-text="topText">Top text</label>
+          <textarea id="memeTop" rows="2" placeholder="Top caption"></textarea>
+          <label class="field-label" for="memeBottom" data-text="bottomText">Bottom text</label>
+          <textarea id="memeBottom" rows="2" placeholder="Bottom caption"></textarea>
+
+          <div class="chip-group">
+            <span class="field-label" data-text="layoutLabel">Layout</span>
+            <div class="chips" id="layoutChips">
+              <button type="button" class="chip active" data-layout="overlay" data-text="layoutOverlay">Overlay</button>
+              <button type="button" class="chip" data-layout="white" data-text="layoutWhite">White bar</button>
+              <button type="button" class="chip" data-layout="black" data-text="layoutBlack">Black bar</button>
+            </div>
+          </div>
+
+          <div class="chip-group">
+            <span class="field-label" data-text="aspectLabel">Aspect</span>
+            <div class="chips" id="aspectChips">
+              <button type="button" class="chip active" data-aspect="original" data-text="aspectOriginal">Original</button>
+              <button type="button" class="chip" data-aspect="1:1">1:1</button>
+              <button type="button" class="chip" data-aspect="4:5">4:5</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="card style-card">
+          <div class="card-head">
+            <h2 data-text="styleHeading">Align font &amp; outline</h2>
+          </div>
+          <div class="chips presets" id="presetChips">
+            <button type="button" class="chip active" data-preset="cinema" data-text="presetCinema">Cinema</button>
+            <button type="button" class="chip" data-preset="impact" data-text="presetImpact">Impact</button>
+            <button type="button" class="chip" data-preset="clean" data-text="presetClean">Clean</button>
+            <button type="button" class="chip" data-preset="box" data-text="presetBox">Caption box</button>
+          </div>
+
+          <div class="grid-2">
+            <label class="control">
+              <span data-text="fontLabel">Font</span>
+              <select id="fontSelect">
+                <option value="sans" data-text="fontSans">Sans</option>
+                <option value="impact" data-text="fontImpact">Impact</option>
+                <option value="serif" data-text="fontSerif">Serif</option>
+                <option value="mono" data-text="fontMono">Mono</option>
+              </select>
+            </label>
+            <label class="control">
+              <span data-text="alignLabel">Align</span>
+              <select id="alignSelect">
+                <option value="center" data-text="alignCenter">Center</option>
+                <option value="left" data-text="alignLeft">Left</option>
+                <option value="right" data-text="alignRight">Right</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="grid-2">
+            <label class="control">
+              <span class="field-row"><span data-text="sizeLabel">Size</span><output id="fontSizeOut" class="mono-meta" dir="ltr">44 px</output></span>
+              <input id="fontSize" type="range" min="22" max="88" step="2" value="44">
+            </label>
+            <label class="control">
+              <span class="field-row"><span data-text="strokeLabel">Outline</span><output id="strokeWidthOut" class="mono-meta" dir="ltr">6 px</output></span>
+              <input id="strokeWidth" type="range" min="0" max="14" step="1" value="6">
+            </label>
+          </div>
+
+          <div class="grid-2">
+            <label class="control">
+              <span class="field-row"><span data-text="offsetLabel">Margin</span><output id="marginYOut" class="mono-meta" dir="ltr">7%</output></span>
+              <input id="marginY" type="range" min="2" max="20" step="1" value="7">
+            </label>
+            <label class="control">
+              <span data-text="widthLabel">Export width</span>
+              <select id="exportWidth">
+                <option value="720" dir="ltr">720 px</option>
+                <option value="1080" dir="ltr" selected>1080 px</option>
+                <option value="1440" dir="ltr">1440 px</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="color-row">
+            <label class="swatch-control">
+              <span data-text="textColor">Text</span>
+              <input id="textColor" type="color" value="#f7d36a">
+            </label>
+            <label class="swatch-control">
+              <span data-text="outlineColor">Outline</span>
+              <input id="strokeColor" type="color" value="#101211">
+            </label>
+            <label class="check-control">
+              <input id="uppercaseToggle" type="checkbox">
+              <span data-text="uppercaseLabel">CAPS</span>
+            </label>
+          </div>
+
+          <div class="grid-2">
+            <label class="control">
+              <span data-text="formatLabel">Format</span>
+              <select id="exportFormat">
+                <option value="png" dir="ltr">PNG</option>
+                <option value="jpeg" dir="ltr">JPG</option>
+              </select>
+            </label>
+            <button id="clearTextBtn" type="button" class="btn-ghost" data-text="clearText">Clear text</button>
+          </div>
+        </section>
+      </aside>
+    </div>
+  </main>
+
+  <dialog aria-labelledby="guide">
+    <form method="dialog" class="dialog-head">
+      <h2 id="guide" data-text="help">Help</h2>
+      <button id="close" class="icon-btn" aria-label="Close">×</button>
+    </form>
+
+    <div class="lang-box">
+      <label for="language" data-text="language">Language</label>
+      <select id="language" aria-label="Language"></select>
+    </div>
+
+    <p data-text="helpIntro"></p>
+    <p data-text="helpPrivacy"></p>
+    <p data-text="helpShortcuts"></p>
+
+    <div class="help-actions">
+      <button id="resetSettingsBtn" type="button" class="btn-secondary" data-text="resetSettings">Reset settings</button>
+    </div>
+
+    <!-- web:install -->
+    <button id="update" type="button" data-text="checkUpdate" hidden>Check for updates and install</button>
+    <p data-text="browserUpdates"></p>
+    <span id="updateStatus" role="status"></span>
+    <a id="offline" href="./offline.html" download="meme-caption.html">
+      <span data-text="download">Download offline HTML</span> <small dir="ltr">Ctrl+S · ⌘S</small>
+    </a>
+    <p data-text="downloadHelp"></p>
+    <details id="versions">
+      <summary data-text="pastTitle">Version history</summary>
+      <div class="current-version"><span data-text="pastCurrent">Current version</span> <bdi id="activeVersion" dir="ltr"></bdi></div>
+      <p data-text="pastHint"></p>
+      <p id="versionNotice" role="status" hidden></p>
+      <ul id="pastVersions"></ul>
+      <button id="allVersions" type="button" data-text="pastAll" hidden>Show all versions</button>
+    </details>
+    <h3>iPhone / iPad</h3>
+    <p data-text="installApple"></p>
+    <h3>Android</h3>
+    <p data-text="installAndroid"></p>
+    <!-- /web:install -->
+    <footer>
+      <p data-text="author"></p>
+      <div class="footer-links">
+        <a id="otherApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="otherApps">Explore more apps by TaiOne ↗</a>
+        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=meme-caption&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
+        <a href="./LICENSE" dir="ltr">© 2026 TaiOne · MIT License</a>
+      </div>
+    </footer>
+  </dialog>
+
+  <div id="toast" popover="manual" role="status" aria-live="polite">
+    <span id="toastText"></span>
+    <button id="toastUndo" type="button" class="toast-undo" hidden data-text="undo">Undo</button>
+  </div>
+</body>
+</html>
