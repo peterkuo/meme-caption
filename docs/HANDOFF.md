@@ -75,3 +75,11 @@ node tools/preview.mjs
 - Beta 期：16 個非英繁語系暫以英文工具標籤備援（轉正前可補齊完整 18 語系翻譯並執行 5 角色黑盒假人驗貨 Persona QA）。
 - 上傳之圖片不會寫入 `localStorage`，重新整理後會回到內建範例場景（屬保護手機儲存空間與隱私之刻意取捨）。
 - 下一步：由常駐窗口「**GH 發布員**」排隊建立 `peterkuo/meme-caption`、推送 `main`、啟用 Pages、線上驗收並投遞 `directory-queue`。
+
+## GitHub 發布紀錄（GH 發布員）
+- **發布時間**：2026-12-26T17:30:06.661Z
+- **GitHub 儲存庫**：https://github.com/peterkuo/meme-caption（Public，分支 `main`）
+- **Pages 來源**：`main` 根目錄（`/`）
+- **正式網址**：https://peterkuo.github.io/meme-caption/
+- **發布版號**：v001
+- **公關佇列**：已透過 `publish-app.mjs meme-caption --sync --queue` 投遞至 `webApps` 待合批收錄。
