@@ -113,7 +113,8 @@ const messages = {
     "loadError": "Something went wrong. Tap Reset settings in Help if needed.",
     "helpIntro": "Stitch movie screenshots with stacked subtitle bands, or make classic top/bottom memes. One click aligns font, size, color and outline across every line.",
     "helpPrivacy": "Everything renders locally in your browser with zero watermarks and zero uploads. Text and style preferences are saved locally; uploaded photos stay in device memory only.",
-    "helpShortcuts": "Drop images onto the preview, paste with Ctrl+V / ⌘V, press ? for Help, Esc to close dialogs, and Ctrl+S / ⌘S to save the standalone offline HTML."
+    "helpShortcuts": "Drop images onto the preview, paste with Ctrl+V / ⌘V, press ? for Help, Esc to close dialogs, and Ctrl+S / ⌘S to save the standalone offline HTML.",
+    "shareApp": "Share this app"
   },
   "zh-TW": {
     "name": "繁體中文",
@@ -227,7 +228,8 @@ const messages = {
     "loadError": "發生未預期錯誤，可開啟「？」重設設定後重試。",
     "helpIntro": "專為電影台詞多圖疊加與經典上下字迷因設計。可一鍵對齊字體、字級、字色與黑邊，匯出零水印。",
     "helpPrivacy": "所有合成皆在你的裝置離線完成，零上傳、免登入。文字與樣式會保存在本機；上傳的圖片只留在記憶體中。",
-    "helpShortcuts": "支援拖曳圖片到預覽區、Ctrl+V／⌘V 貼上、按 ? 開啟說明、Esc 關閉視窗，以及 Ctrl+S／⌘S 下載離線單檔。"
+    "helpShortcuts": "支援拖曳圖片到預覽區、Ctrl+V／⌘V 貼上、按 ? 開啟說明、Esc 關閉視窗，以及 Ctrl+S／⌘S 下載離線單檔。",
+    "shareApp": "分享這個 App"
   },
   "zh-CN": {
     "name": "简体中文",
@@ -341,7 +343,8 @@ const messages = {
     "loadError": "Something went wrong. Tap Reset settings in Help if needed.",
     "helpIntro": "Stitch movie screenshots with stacked subtitle bands, or make classic top/bottom memes. One click aligns font, size, color and outline across every line.",
     "helpPrivacy": "Everything renders locally in your browser with zero watermarks and zero uploads. Text and style preferences are saved locally; uploaded photos stay in device memory only.",
-    "helpShortcuts": "Drop images onto the preview, paste with Ctrl+V / ⌘V, press ? for Help, Esc to close dialogs, and Ctrl+S / ⌘S to save the standalone offline HTML."
+    "helpShortcuts": "Drop images onto the preview, paste with Ctrl+V / ⌘V, press ? for Help, Esc to close dialogs, and Ctrl+S / ⌘S to save the standalone offline HTML.",
+    "shareApp": "分享这个 App"
   },
   "ja": {
     "name": "日本語",
@@ -455,7 +458,8 @@ const messages = {
     "loadError": "Something went wrong. Tap Reset settings in Help if needed.",
     "helpIntro": "Stitch movie screenshots with stacked subtitle bands, or make classic top/bottom memes. One click aligns font, size, color and outline across every line.",
     "helpPrivacy": "Everything renders locally in your browser with zero watermarks and zero uploads. Text and style preferences are saved locally; uploaded photos stay in device memory only.",
-    "helpShortcuts": "Drop images onto the preview, paste with Ctrl+V / ⌘V, press ? for Help, Esc to close dialogs, and Ctrl+S / ⌘S to save the standalone offline HTML."
+    "helpShortcuts": "Drop images onto the preview, paste with Ctrl+V / ⌘V, press ? for Help, Esc to close dialogs, and Ctrl+S / ⌘S to save the standalone offline HTML.",
+    "shareApp": "このアプリを共有"
   },
   "ko": {
     "name": "한국어",
@@ -569,7 +573,8 @@ const messages = {
     "loadError": "Something went wrong. Tap Reset settings in Help if needed.",
     "helpIntro": "Stitch movie screenshots with stacked subtitle bands, or make classic top/bottom memes. One click aligns font, size, color and outline across every line.",
     "helpPrivacy": "Everything renders locally in your browser with zero watermarks and zero uploads. Text and style preferences are saved locally; uploaded photos stay in device memory only.",
-    "helpShortcuts": "Drop images onto the preview, paste with Ctrl+V / ⌘V, press ? for Help, Esc to close dialogs, and Ctrl+S / ⌘S to save the standalone offline HTML."
+    "helpShortcuts": "Drop images onto the preview, paste with Ctrl+V / ⌘V, press ? for Help, Esc to close dialogs, and Ctrl+S / ⌘S to save the standalone offline HTML.",
+    "shareApp": "이 앱 공유하기"
   },
   "es": {
     "name": "Español",
@@ -683,7 +688,8 @@ const messages = {
     "loadError": "Something went wrong. Tap Reset settings in Help if needed.",
     "helpIntro": "Stitch movie screenshots with stacked subtitle bands, or make classic top/bottom memes. One click aligns font, size, color and outline across every line.",
     "helpPrivacy": "Everything renders locally in your browser with zero watermarks and zero uploads. Text and style preferences are saved locally; uploaded photos stay in device memory only.",
-    "helpShortcuts": "Drop images onto the preview, paste with Ctrl+V / ⌘V, press ? for Help, Esc to close dialogs, and Ctrl+S / ⌘S to save the standalone offline HTML."
+    "helpShortcuts": "Drop images onto the preview, paste with Ctrl+V / ⌘V, press ? for Help, Esc to close dialogs, and Ctrl+S / ⌘S to save the standalone offline HTML.",
+    "shareApp": "Compartir esta app"
   },
   "pt": {
     "name": "Português",
@@ -797,7 +803,8 @@ const messages = {
     "loadError": "Something went wrong. Tap Reset settings in Help if needed.",
     "helpIntro": "Stitch movie screenshots with stacked subtitle bands, or make classic top/bottom memes. One click aligns font, size, color and outline across every line.",
     "helpPrivacy": "Everything renders locally in your browser with zero watermarks and zero uploads. Text and style preferences are saved locally; uploaded photos stay in device memory only.",
-    "helpShortcuts": "Drop images onto the preview, paste with Ctrl+V / ⌘V, press ? for Help, Esc to close dialogs, and Ctrl+S / ⌘S to save the standalone offline HTML."
+    "helpShortcuts": "Drop images onto the preview, paste with Ctrl+V / ⌘V, press ? for Help, Esc to close dialogs, and Ctrl+S / ⌘S to save the standalone offline HTML.",
+    "shareApp": "Compartilhar este app"
   },
   "fr": {
     "name": "Français",
@@ -911,7 +918,8 @@ const messages = {
     "loadError": "Something went wrong. Tap Reset settings in Help if needed.",
     "helpIntro": "Stitch movie screenshots with stacked subtitle bands, or make classic top/bottom memes. One click aligns font, size, color and outline across every line.",
     "helpPrivacy": "Everything renders locally in your browser with zero watermarks and zero uploads. Text and style preferences are saved locally; uploaded photos stay in device memory only.",
-    "helpShortcuts": "Drop images onto the preview, paste with Ctrl+V / ⌘V, press ? for Help, Esc to close dialogs, and Ctrl+S / ⌘S to save the standalone offline HTML."
+    "helpShortcuts": "Drop images onto the preview, paste with Ctrl+V / ⌘V, press ? for Help, Esc to close dialogs, and Ctrl+S / ⌘S to save the standalone offline HTML.",
+    "shareApp": "Partager cette app"
   },
   "de": {
     "name": "Deutsch",
@@ -1025,7 +1033,8 @@ const messages = {
     "loadError": "Something went wrong. Tap Reset settings in Help if needed.",
     "helpIntro": "Stitch movie screenshots with stacked subtitle bands, or make classic top/bottom memes. One click aligns font, size, color and outline across every line.",
     "helpPrivacy": "Everything renders locally in your browser with zero watermarks and zero uploads. Text and style preferences are saved locally; uploaded photos stay in device memory only.",
-    "helpShortcuts": "Drop images onto the preview, paste with Ctrl+V / ⌘V, press ? for Help, Esc to close dialogs, and Ctrl+S / ⌘S to save the standalone offline HTML."
+    "helpShortcuts": "Drop images onto the preview, paste with Ctrl+V / ⌘V, press ? for Help, Esc to close dialogs, and Ctrl+S / ⌘S to save the standalone offline HTML.",
+    "shareApp": "Diese App teilen"
   },
   "it": {
     "name": "Italiano",
@@ -1139,7 +1148,8 @@ const messages = {
     "loadError": "Something went wrong. Tap Reset settings in Help if needed.",
     "helpIntro": "Stitch movie screenshots with stacked subtitle bands, or make classic top/bottom memes. One click aligns font, size, color and outline across every line.",
     "helpPrivacy": "Everything renders locally in your browser with zero watermarks and zero uploads. Text and style preferences are saved locally; uploaded photos stay in device memory only.",
-    "helpShortcuts": "Drop images onto the preview, paste with Ctrl+V / ⌘V, press ? for Help, Esc to close dialogs, and Ctrl+S / ⌘S to save the standalone offline HTML."
+    "helpShortcuts": "Drop images onto the preview, paste with Ctrl+V / ⌘V, press ? for Help, Esc to close dialogs, and Ctrl+S / ⌘S to save the standalone offline HTML.",
+    "shareApp": "Condividi questa app"
   },
   "ru": {
     "name": "Русский",
@@ -1253,7 +1263,8 @@ const messages = {
     "loadError": "Something went wrong. Tap Reset settings in Help if needed.",
     "helpIntro": "Stitch movie screenshots with stacked subtitle bands, or make classic top/bottom memes. One click aligns font, size, color and outline across every line.",
     "helpPrivacy": "Everything renders locally in your browser with zero watermarks and zero uploads. Text and style preferences are saved locally; uploaded photos stay in device memory only.",
-    "helpShortcuts": "Drop images onto the preview, paste with Ctrl+V / ⌘V, press ? for Help, Esc to close dialogs, and Ctrl+S / ⌘S to save the standalone offline HTML."
+    "helpShortcuts": "Drop images onto the preview, paste with Ctrl+V / ⌘V, press ? for Help, Esc to close dialogs, and Ctrl+S / ⌘S to save the standalone offline HTML.",
+    "shareApp": "Поделиться приложением"
   },
   "tr": {
     "name": "Türkçe",
@@ -1367,7 +1378,8 @@ const messages = {
     "loadError": "Something went wrong. Tap Reset settings in Help if needed.",
     "helpIntro": "Stitch movie screenshots with stacked subtitle bands, or make classic top/bottom memes. One click aligns font, size, color and outline across every line.",
     "helpPrivacy": "Everything renders locally in your browser with zero watermarks and zero uploads. Text and style preferences are saved locally; uploaded photos stay in device memory only.",
-    "helpShortcuts": "Drop images onto the preview, paste with Ctrl+V / ⌘V, press ? for Help, Esc to close dialogs, and Ctrl+S / ⌘S to save the standalone offline HTML."
+    "helpShortcuts": "Drop images onto the preview, paste with Ctrl+V / ⌘V, press ? for Help, Esc to close dialogs, and Ctrl+S / ⌘S to save the standalone offline HTML.",
+    "shareApp": "Bu uygulamayı paylaş"
   },
   "ar": {
     "name": "العربية",
@@ -1481,7 +1493,8 @@ const messages = {
     "loadError": "Something went wrong. Tap Reset settings in Help if needed.",
     "helpIntro": "Stitch movie screenshots with stacked subtitle bands, or make classic top/bottom memes. One click aligns font, size, color and outline across every line.",
     "helpPrivacy": "Everything renders locally in your browser with zero watermarks and zero uploads. Text and style preferences are saved locally; uploaded photos stay in device memory only.",
-    "helpShortcuts": "Drop images onto the preview, paste with Ctrl+V / ⌘V, press ? for Help, Esc to close dialogs, and Ctrl+S / ⌘S to save the standalone offline HTML."
+    "helpShortcuts": "Drop images onto the preview, paste with Ctrl+V / ⌘V, press ? for Help, Esc to close dialogs, and Ctrl+S / ⌘S to save the standalone offline HTML.",
+    "shareApp": "شارك هذا التطبيق"
   },
   "hi": {
     "name": "हिन्दी",
@@ -1595,7 +1608,8 @@ const messages = {
     "loadError": "Something went wrong. Tap Reset settings in Help if needed.",
     "helpIntro": "Stitch movie screenshots with stacked subtitle bands, or make classic top/bottom memes. One click aligns font, size, color and outline across every line.",
     "helpPrivacy": "Everything renders locally in your browser with zero watermarks and zero uploads. Text and style preferences are saved locally; uploaded photos stay in device memory only.",
-    "helpShortcuts": "Drop images onto the preview, paste with Ctrl+V / ⌘V, press ? for Help, Esc to close dialogs, and Ctrl+S / ⌘S to save the standalone offline HTML."
+    "helpShortcuts": "Drop images onto the preview, paste with Ctrl+V / ⌘V, press ? for Help, Esc to close dialogs, and Ctrl+S / ⌘S to save the standalone offline HTML.",
+    "shareApp": "यह ऐप शेयर करें"
   },
   "bn": {
     "name": "বাংলা",
@@ -1709,7 +1723,8 @@ const messages = {
     "loadError": "Something went wrong. Tap Reset settings in Help if needed.",
     "helpIntro": "Stitch movie screenshots with stacked subtitle bands, or make classic top/bottom memes. One click aligns font, size, color and outline across every line.",
     "helpPrivacy": "Everything renders locally in your browser with zero watermarks and zero uploads. Text and style preferences are saved locally; uploaded photos stay in device memory only.",
-    "helpShortcuts": "Drop images onto the preview, paste with Ctrl+V / ⌘V, press ? for Help, Esc to close dialogs, and Ctrl+S / ⌘S to save the standalone offline HTML."
+    "helpShortcuts": "Drop images onto the preview, paste with Ctrl+V / ⌘V, press ? for Help, Esc to close dialogs, and Ctrl+S / ⌘S to save the standalone offline HTML.",
+    "shareApp": "এই অ্যাপটি শেয়ার করুন"
   },
   "id": {
     "name": "Bahasa Indonesia",
@@ -1823,7 +1838,8 @@ const messages = {
     "loadError": "Something went wrong. Tap Reset settings in Help if needed.",
     "helpIntro": "Stitch movie screenshots with stacked subtitle bands, or make classic top/bottom memes. One click aligns font, size, color and outline across every line.",
     "helpPrivacy": "Everything renders locally in your browser with zero watermarks and zero uploads. Text and style preferences are saved locally; uploaded photos stay in device memory only.",
-    "helpShortcuts": "Drop images onto the preview, paste with Ctrl+V / ⌘V, press ? for Help, Esc to close dialogs, and Ctrl+S / ⌘S to save the standalone offline HTML."
+    "helpShortcuts": "Drop images onto the preview, paste with Ctrl+V / ⌘V, press ? for Help, Esc to close dialogs, and Ctrl+S / ⌘S to save the standalone offline HTML.",
+    "shareApp": "Bagikan aplikasi ini"
   },
   "vi": {
     "name": "Tiếng Việt",
@@ -1937,7 +1953,8 @@ const messages = {
     "loadError": "Something went wrong. Tap Reset settings in Help if needed.",
     "helpIntro": "Stitch movie screenshots with stacked subtitle bands, or make classic top/bottom memes. One click aligns font, size, color and outline across every line.",
     "helpPrivacy": "Everything renders locally in your browser with zero watermarks and zero uploads. Text and style preferences are saved locally; uploaded photos stay in device memory only.",
-    "helpShortcuts": "Drop images onto the preview, paste with Ctrl+V / ⌘V, press ? for Help, Esc to close dialogs, and Ctrl+S / ⌘S to save the standalone offline HTML."
+    "helpShortcuts": "Drop images onto the preview, paste with Ctrl+V / ⌘V, press ? for Help, Esc to close dialogs, and Ctrl+S / ⌘S to save the standalone offline HTML.",
+    "shareApp": "Chia sẻ ứng dụng này"
   },
   "th": {
     "name": "ไทย",
@@ -2051,7 +2068,8 @@ const messages = {
     "loadError": "Something went wrong. Tap Reset settings in Help if needed.",
     "helpIntro": "Stitch movie screenshots with stacked subtitle bands, or make classic top/bottom memes. One click aligns font, size, color and outline across every line.",
     "helpPrivacy": "Everything renders locally in your browser with zero watermarks and zero uploads. Text and style preferences are saved locally; uploaded photos stay in device memory only.",
-    "helpShortcuts": "Drop images onto the preview, paste with Ctrl+V / ⌘V, press ? for Help, Esc to close dialogs, and Ctrl+S / ⌘S to save the standalone offline HTML."
+    "helpShortcuts": "Drop images onto the preview, paste with Ctrl+V / ⌘V, press ? for Help, Esc to close dialogs, and Ctrl+S / ⌘S to save the standalone offline HTML.",
+    "shareApp": "แชร์แอปนี้"
   }
 };
 
